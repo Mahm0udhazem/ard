@@ -959,6 +959,13 @@ function onMsg(raw){
       if(app.mode === 'menu') { /* room exists, nothing to do */ }
       break;
     case 'join': return hostOnJoin(m);
+    case 'busy':
+      if(m.to !== app.uid) return;
+      clearInterval(app._joinPoll);
+      $('joinBtn').disabled = false;
+      msg('menuMsg', m.full ? 'الغرفة مليانة.' : 'اللعبة بدأت خلاص. استنى الجولة الجاية أو خليه يعمل غرفة جديدة.');
+      if(app.room){ app.room.close(); app.room = null; }
+      break;
     case 'welcome':
       if(m.to !== app.uid) return;
       app.isHost = false; app.me = m.you; app.mapId = m.map; app.slots = m.slots;
@@ -991,9 +998,13 @@ function onMsg(raw){
 }
 
 function hostOnJoin(m){
-  if(!app.isHost || app.started) return;
+  if(!app.isHost) return;
+  if(app.started){
+    app.room.send({t:'busy', to: m.uid});
+    return;
+  }
   if(app.lobby.length >= app.slots){
-    app.room.send({t:'welcome', to:m.uid, full:true});
+    app.room.send({t:'busy', to: m.uid, full: true});
     return;
   }
   if(!app.lobby.find(p=>p.uid === m.uid)){
@@ -1067,7 +1078,7 @@ function showLobby(){
 
 function renderLobby(){
   const ul = $('lobbyPlayers');
-  if(!ul) return;
+  if(!ul || !Array.isArray(app.lobby)) return;
   ul.innerHTML = '';
   app.lobby.forEach((p,i)=>{
     const li = document.createElement('li');
