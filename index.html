@@ -60,6 +60,7 @@ h1{margin:0;font-size:44px;letter-spacing:.06em;text-align:center;
 .brow{display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:7px}
 .brow.me{background:rgba(77,138,230,.18)}
 .brow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .own{flex:0 0 auto}
 .brow .pc{color:#9fb2c8;font-variant-numeric:tabular-nums;font-size:12px}
 .brow.dead{opacity:.4}
 #controls{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);direction:ltr;
@@ -88,12 +89,18 @@ select.pin{width:88px}
   font-size:13px;opacity:0;transition:opacity .25s}
 #toast.show{opacity:1}
 @media (max-width:520px){
-  #board{width:140px;font-size:12px}
+  #board{width:172px;font-size:12px}
+  .own{font-size:8px;padding:1px 3px}
   .troops{font-size:21px}
   h1{font-size:36px}
 }
 
 .own{font-size:9px;color:#1a1206;background:#f0b429;border-radius:5px;padding:1px 5px;font-weight:800;letter-spacing:.05em;margin-inline-start:2px}
+
+#hint{position:absolute;bottom:86px;left:50%;transform:translateX(-50%);max-width:min(560px,92vw);
+  background:rgba(10,18,28,.92);border:1px solid #2a3d55;border-radius:12px;padding:10px 16px;
+  font-size:13px;line-height:1.6;text-align:center;color:#cfe0f2;transition:opacity .5s}
+#hint.fade{opacity:0}
 
 </style>
 </head>
@@ -154,6 +161,7 @@ select.pin{width:88px}
     <div class="prow"><span>قارب بـ</span><input id="pBoat" class="pin" type="number" value="2000" step="500"><button id="pBoatBtn" class="btn tiny">اختار</button></div>
     <div class="pnote" id="pNote"></div>
   </div>
+  <div id="hint" class="hidden"></div>
   <div id="banner" class="hidden"></div>
   <div id="toast"></div>
 </div>
@@ -689,7 +697,7 @@ class View {
     this.labelAt = 0;
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
   }
-  attach(S){
+  attach(S, me){
     this.S = S;
     this.off.width = S.W; this.off.height = S.H;
     this.img = this.octx.createImageData(S.W, S.H);
@@ -703,6 +711,10 @@ class View {
     this.zoom = 1; this.px = 0; this.py = 0;
     this.resize();
     this.repaintAll();
+    if(window.innerWidth < 700){
+      this.zoom = 1.9;
+      this.centerOnPlayer(me);
+    }
   }
   colors(S){
     // indexed by cell value: 1 = neutral, 2+i = player i
@@ -773,6 +785,21 @@ class View {
     const idxs = Array.from(this.S.dirty.keys());
     this.paintCells(idxs);
     this.octx.putImageData(this.img, 0, 0);
+  }
+  centerOnPlayer(me){
+    const S = this.S;
+    if(!S || me < 0 || !S.players[me]) return;
+    let sx = 0, sy = 0, n = 0;
+    const W = S.W;
+    for(let i=0;i<S.cells.length;i++){
+      if(S.cells[i] === me+2){ sx += i % W; sy += (i/W)|0; n++; }
+    }
+    if(!n) return;
+    const s = this.scale();
+    const cx = sx/n * s, cy = sy/n * s;
+    this.px = this.cv.width/2 - this.ox - cx;
+    this.py = this.cv.height/2 - this.oy - cy;
+    this.clampPan();
   }
   computeLabels(){
     const S = this.S, W = S.W;
@@ -944,7 +971,7 @@ function onMsg(raw){
       enterGame(m.full, m.you); break;
     case 'full':
       if(m.to !== app.uid || !app.S) return;
-      app.S = hydrate(m.full); app.view.attach(app.S); break;
+      app.S = hydrate(m.full); app.view.attach(app.S, app.me); break;
     case 'd':
       if(app.isHost || !app.S) return;
       applyDelta(app.S, m); break;
@@ -1141,10 +1168,15 @@ function enterGame(full, you, own){
   $('lobby').classList.add('hidden');
   $('hud').classList.remove('hidden');
   if(!app.view){ app.view = new View($('map')); }
-  app.view.attach(app.S);
+  app.view.attach(app.S, app.me);
   $('ownerBtn').classList.toggle('hidden', !app.isHost);
   buildBoard();
   app.lastTs = 0;
+  const hint = $('hint');
+  hint.textContent = 'دوس على أي أرض جنب أرضك عشان تتوسع. النسبة اللي تحت بتحدد قد إيه من جنودك تهجم بيه. زوّم بعجلة الماوس أو بإصبعين.';
+  hint.classList.remove('hidden'); hint.classList.remove('fade');
+  clearTimeout(hint._t);
+  hint._t = setTimeout(()=>{ hint.classList.add('fade'); setTimeout(()=>hint.classList.add('hidden'), 600); }, 9000);
 }
 
 // ---------- loop ----------
@@ -1209,12 +1241,11 @@ function buildBoard(){
     row.dataset.i = i;
     row.innerHTML = '<span class="dot"></span><span class="nm"></span><span class="pc"></span>';
     row.querySelector('.dot').style.background = p.color;
-    const nmEl = row.querySelector('.nm');
-    nmEl.textContent = p.name;
+    row.querySelector('.nm').textContent = p.name;
     if(p.owner){
       const tag = document.createElement('span');
       tag.className = 'own'; tag.textContent = 'OWNER';
-      nmEl.appendChild(tag);
+      row.insertBefore(tag, row.querySelector('.pc'));
     }
     b.appendChild(row);
   });
@@ -1282,6 +1313,8 @@ function wirePanel(){
   $('ownerBtn').onclick = ()=>{
     const p = $('panel');
     p.classList.toggle('hidden');
+    const h = $('hint');
+    if(h && !h.classList.contains('hidden')){ h.classList.add('fade'); setTimeout(()=>h.classList.add('hidden'), 300); }
   };
   $('panelClose').onclick = ()=> $('panel').classList.add('hidden');
   $('pAddBtn').onclick = ()=>{
@@ -1339,7 +1372,7 @@ function wireInput(){
     }
     const dx = e.clientX - lastX, dy = e.clientY - lastY;
     if(Math.abs(e.clientX - downX) + Math.abs(e.clientY - downY) > 9) moved = true;
-    if(moved && app.view.zoom > 1.02){
+    if(moved){
       panning = true;
       app.view.px += dx * app.view.dpr;
       app.view.py += dy * app.view.dpr;
@@ -1375,6 +1408,8 @@ function wireInput(){
 
 function handleTap(cell){
   const S = app.S;
+  const hint = $('hint');
+  if(hint && !hint.classList.contains('hidden')){ hint.classList.add('fade'); setTimeout(()=>hint.classList.add('hidden'), 400); }
   if(!S || cell < 0 || S.over) return;
   const pct = (+$('pct').value) / 100;
   if(app.clickMode === 'take' && app.isHost){
