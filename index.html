@@ -1,0 +1,1441 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050a11">
+<title>أرض — حرب الأراضي</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#050a11;color:#e9eef5;
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+#map{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hidden{display:none !important}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(1200px 700px at 50% 30%,#0d2033 0%,#050a11 70%);z-index:20;padding:16px}
+.card{width:min(460px,100%);max-height:100%;overflow:auto;background:rgba(16,26,40,.92);
+  border:1px solid #1e2f45;border-radius:18px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+h1{margin:0;font-size:44px;letter-spacing:.06em;text-align:center;
+  background:linear-gradient(180deg,#fff,#7fc2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:6px 0 18px;text-align:center;color:#8fa3bb;font-size:14px}
+.lbl{display:block;font-size:13px;color:#8fa3bb;margin:14px 0 6px}
+.inp{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #253a53;background:#0b1624;
+  color:#e9eef5;font-size:16px;outline:none}
+.inp:focus{border-color:#3d7fd6}
+.inp.code{letter-spacing:.35em;text-align:center;font-weight:700;text-transform:uppercase}
+.btn{padding:12px 16px;border-radius:12px;border:0;background:#2f7fe0;color:#fff;font-size:16px;
+  font-weight:600;cursor:pointer;font-family:inherit}
+.btn:hover{filter:brightness(1.08)}
+.btn.big{width:100%;padding:15px;margin-top:18px;font-size:17px}
+.btn.small{padding:9px 14px;font-size:14px;border-radius:10px}
+.btn.tiny{padding:6px 10px;font-size:13px;border-radius:9px}
+.btn.ghost{background:#1b2b3f}
+.btn:disabled{opacity:.45;cursor:default}
+.maps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:210px;overflow:auto;padding:2px}
+.mapcard{border:2px solid #1e2f45;border-radius:10px;overflow:hidden;cursor:pointer;background:#0b1624;position:relative}
+.mapcard.on{border-color:#4d8ae6;box-shadow:0 0 0 2px rgba(77,138,230,.25)}
+.mapcard canvas{display:block;width:100%;height:56px;image-rendering:pixelated}
+.mapcard span{display:block;font-size:10px;text-align:center;padding:3px 2px;color:#9fb2c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slots{display:flex;gap:6px;flex-wrap:wrap}
+.slot{padding:8px 12px;border-radius:10px;background:#0b1624;border:1px solid #253a53;cursor:pointer;font-size:14px}
+.slot.on{background:#2f7fe0;border-color:#2f7fe0}
+.or{text-align:center;color:#5d728a;margin:14px 0 8px;font-size:13px}
+.joinrow{display:flex;gap:8px}
+.msg{min-height:18px;margin:12px 0 0;font-size:13px;color:#ffb4b4;text-align:center}
+.code-big{font-size:52px;font-weight:800;letter-spacing:.28em;text-align:center;margin:6px 0 14px;color:#7fc2ff}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.mapline{margin:16px 0 8px;text-align:center;color:#9fb2c8;font-size:14px}
+.players{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:6px}
+.players li{display:flex;align-items:center;gap:8px;background:#0b1624;border:1px solid #1e2f45;
+  border-radius:10px;padding:9px 12px;font-size:15px}
+.dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#stats{position:absolute;top:12px;left:12px;background:rgba(10,18,28,.82);
+  border:1px solid #1e2f45;border-radius:14px;padding:10px 14px;backdrop-filter:blur(6px)}
+.troops{font-size:26px;font-weight:800;line-height:1}
+.troops small{font-size:12px;font-weight:500;color:#8fa3bb;margin-inline-start:6px}
+.landrow{font-size:12px;color:#8fa3bb;margin-top:4px}
+#board{position:absolute;top:12px;right:12px;width:190px;background:rgba(10,18,28,.82);
+  border:1px solid #1e2f45;border-radius:14px;padding:8px;font-size:13px;backdrop-filter:blur(6px)}
+.brow{display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:7px}
+.brow.me{background:rgba(77,138,230,.18)}
+.brow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .pc{color:#9fb2c8;font-variant-numeric:tabular-nums;font-size:12px}
+.brow.dead{opacity:.4}
+#controls{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);direction:ltr;
+  display:flex;align-items:center;gap:10px;background:rgba(10,18,28,.82);border:1px solid #1e2f45;
+  border-radius:14px;padding:8px 12px;pointer-events:auto;backdrop-filter:blur(6px);max-width:94vw}
+.pct{display:flex;align-items:center;gap:8px}
+.pct input{width:min(46vw,220px)}
+#pctTxt{font-variant-numeric:tabular-nums;font-size:14px;min-width:42px;text-align:center}
+#boatBtn.on{background:#1f9e6a}
+#ownerBtn{position:absolute;bottom:16px;left:14px;width:40px;height:40px;border-radius:50%;
+  background:rgba(10,18,28,.85);border:1px solid #2a3d55;display:flex;align-items:center;justify-content:center;
+  font-size:19px;pointer-events:auto;cursor:pointer;color:#8fa3bb}
+#panel{position:absolute;bottom:64px;left:14px;width:270px;background:rgba(10,18,28,.95);
+  border:1px solid #2a3d55;border-radius:14px;padding:10px;pointer-events:auto;font-size:13px}
+.phead{font-weight:700;margin-bottom:8px;display:flex;justify-content:space-between;color:#7fc2ff}
+.phead span{cursor:pointer;color:#8fa3bb}
+.prow{display:flex;align-items:center;gap:6px;margin:6px 0}
+.prow span{flex:1;color:#9fb2c8;font-size:12px}
+.pin{width:74px;padding:5px 7px;border-radius:8px;border:1px solid #253a53;background:#0b1624;color:#e9eef5;font-size:13px}
+select.pin{width:88px}
+.pnote{margin-top:8px;font-size:11px;color:#6f8399;min-height:14px}
+#banner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(3,8,14,.72);font-size:34px;font-weight:800;text-align:center;padding:20px;pointer-events:auto}
+#toast{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);
+  background:rgba(10,18,28,.92);border:1px solid #2a3d55;border-radius:10px;padding:8px 14px;
+  font-size:13px;opacity:0;transition:opacity .25s}
+#toast.show{opacity:1}
+@media (max-width:520px){
+  #board{width:140px;font-size:12px}
+  .troops{font-size:21px}
+  h1{font-size:36px}
+}
+
+.own{font-size:9px;color:#1a1206;background:#f0b429;border-radius:5px;padding:1px 5px;font-weight:800;letter-spacing:.05em;margin-inline-start:2px}
+
+</style>
+</head>
+<body>
+<canvas id="map"></canvas>
+
+<div id="menu" class="screen">
+  <div class="card">
+    <h1>أرض</h1>
+    <p class="sub">حرب أراضي أونلاين · من ٢ لـ ٨ لاعبين</p>
+    <label class="lbl">اسمك</label>
+    <input id="nameInput" class="inp" maxlength="14" placeholder="اكتب اسمك">
+    <label class="lbl">اختار الماب</label>
+    <div id="mapList" class="maps"></div>
+    <label class="lbl">عدد اللاعبين</label>
+    <div id="slotList" class="slots"></div>
+    <button id="createBtn" class="btn big">اعمل غرفة</button>
+    <div class="or">أو</div>
+    <div class="joinrow">
+      <input id="codeInput" class="inp code" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false">
+      <button id="joinBtn" class="btn">ادخل</button>
+    </div>
+    <p id="menuMsg" class="msg"></p>
+  </div>
+</div>
+
+<div id="lobby" class="screen hidden">
+  <div class="card">
+    <p class="sub">كود الغرفة</p>
+    <div id="roomCode" class="code-big">----</div>
+    <div class="row">
+      <button id="copyLink" class="btn small">انسخ لينك الدعوة</button>
+      <button id="copyCode" class="btn small ghost">انسخ الكود</button>
+    </div>
+    <div class="mapline"><span id="lobbyMap">—</span></div>
+    <ul id="lobbyPlayers" class="players"></ul>
+    <button id="startBtn" class="btn big">ابدأ اللعبة</button>
+    <p id="lobbyMsg" class="msg"></p>
+  </div>
+</div>
+
+<div id="hud" class="hidden">
+  <div id="stats">
+    <div class="troops"><span id="troops">0</span><small>جنود</small></div>
+    <div class="landrow"><span id="landTxt">0</span> خلية · <span id="landPct">0%</span></div>
+  </div>
+  <div id="board"></div>
+  <div id="controls">
+    <span id="pctTxt">50%</span><input id="pct" type="range" min="5" max="100" value="50" step="5">
+    <button id="boatBtn" class="btn small">قارب</button>
+  </div>
+  <div id="ownerBtn" class="hidden" title="panel">⚙</div>
+  <div id="panel" class="hidden">
+    <div class="phead">لوحة المالك <span id="panelClose">✕</span></div>
+    <div class="prow"><span>زود لنفسك</span><input id="pAdd" class="pin" type="number" value="1000" step="500"><button id="pAddBtn" class="btn tiny">زود</button></div>
+    <div class="prow"><span>قص من</span><select id="pWho" class="pin"></select><input id="pCut" class="pin" type="number" value="500" step="100"><button id="pCutBtn" class="btn tiny">قص</button></div>
+    <div class="prow"><span>خد أرض</span><input id="pRad" class="pin" type="number" value="8" min="1" max="30"><button id="pTakeBtn" class="btn tiny">اختار</button></div>
+    <div class="prow"><span>قارب بـ</span><input id="pBoat" class="pin" type="number" value="2000" step="500"><button id="pBoatBtn" class="btn tiny">اختار</button></div>
+    <div class="pnote" id="pNote"></div>
+  </div>
+  <div id="banner" class="hidden"></div>
+  <div id="toast"></div>
+</div>
+
+
+
+
+
+
+<script>
+// generated map data
+const MAPS = {
+"world":{name:"World",desc:"the whole planet",w:400,h:158,rle:"4c.f.9a.o.j.r.8z.26.3.6.8l.2j.1v.2.1d.6.55.2e.y.1.2.7.s.1.1e.8.53.n.2.1o.y.d.27.b.4f.2.f.2.5.h.4.1n.z.7.2i.6.45.4.5.2.a.2.3.3.5.d.8.1l.11.5.2j.7.43.7.4.4.6.q.a.1k.2h.5.11.h.40.b.5.p.n.18.2e.7.s.r.r.3.30.1.4.2.2.3.5.2.4.4.1.k.o.16.2c.5.t.v.r.5.2v.9.2.2.6.2.4.b.2.e.n.14.2b.4.p.17.5.5.e.3.2u.n.3.a.3.f.n.12.2a.5.e.4.2.1.4.1j.c.5.2t.n.4.9.3.i.k.11.2b.5.d.1w.a.d.1k.8.v.2.5.g.6.6.3.l.i.11.1f.6.q.4.b.2v.16.m.c.6.2.2.7.h.3.8.6.l.e.10.1b.c.14.2w.l.1.i.t.2.j.1.i.2.c.3.7.3.b.f.x.1a.m.q.3s.d.1z.2.d.2.6.4.c.f.p.1f.r.5.2.6.44.b.2m.4.3.1.b.b.n.1h.u.3.4h.6.2k.a.c.a.m.d.1.6.2.u.5g.4.2m.9.d.b.h.g.b.s.r.1.4f.5.5.5.2m.7.c.e.e.i.a.s.c.2.e.1.4f.h.2b.4.6.9.9.e.d.m.4.t.59.i.2a.8.2.c.7.f.b.1h.e.2.4w.h.29.g.6.2.2.l.9.1g.f.3.4s.k.29.h.a.m.8.1g.f.4.46.3.f.n.l.3.1k.i.a.5.1.l.2.1i.f.4.44.5.c.u.d.c.1f.h.b.3.3.24.e.6.3w.2.4.6.4.15.7.g.1f.g.h.1s.2.b.c.7.3n.j.5.17.6.l.1b.g.h.1q.4.c.a.5.3n.j.7.16.2.r.1e.c.i.1p.5.b.9.5.3n.j.8.20.1g.9.j.1o.5.b.7.7.3l.l.7.21.1k.3.o.1i.9.a.7.3.3p.l.7.20.1l.3.p.1g.b.8.44.h.5.22.2.2.1h.3.q.1f.4.2.6.4.4a.e.4.28.1h.1.r.1f.3.2.8.2.4b.e.3.2a.28.1k.4m.e.1.2b.24.1.4.1j.2.2.4i.2r.20.4.6.1l.4e.2.2.2t.1w.5.7.1j.4g.2.2.2u.1v.5.8.1i.4f.3.1.2v.1v.b.1.1l.1m.2.2o.30.1y.1u.10.2.i.4.2n.31.1x.1v.z.4.2.3.b.4.2n.5.2.2v.1q.2.2.1x.i.1.g.b.9.4.2n.5.5.2s.1q.1v.f.4.7.2.d.e.8.4.2l.5.6.2s.1p.1w.e.5.2.1.6.2.c.d.9.5.2e.a.5.2u.1n.1x.d.6.2.3.5.1.d.2.7.3.9.6.2c.b.3.2w.1l.1z.b.8.2.5.b.1.r.4.2d.b.3.2w.1k.1z.b.9.2.6.3.2.5.2.q.4.22.2.8.c.3.2x.1i.20.b.h.2.4.4.2.q.5.20.7.4.c.2.2y.1h.22.9.g.2.6.4.3.p.5.20.2.1.4.4.b.3.2z.1g.22.8.5.9.c.2.4.r.2.24.5.4.7.6.30.1f.24.k.o.2.1.2n.6.4.6.7.30.1f.25.j.s.2m.6.4.3.9.33.1b.26.k.r.2n.b.7.39.17.26.n.q.2o.9.5.3d.15.26.s.5.5.b.2p.9.3.3f.14.27.t.3.a.2.2.2.2r.9.1.3h.13.27.43.3r.2.1.r.4.5.27.43.3s.m.e.3.25.1u.2.28.3s.l.f.3.22.1y.2.26.3u.j.g.3.21.1i.2.g.3.23.3w.i.h.2.20.1j.2.h.4.21.3x.3.1.d.2j.1k.2.h.3.3.4.4.1.1o.3z.2.2.c.2j.1k.2.n.a.1m.1.2.3y.1.3.b.g.1.21.1m.2.o.a.1i.3.2.43.a.f.6.1w.1o.2.o.a.1f.5.2.43.a.9.2.8.4.1u.1o.2.n.b.l.3.o.4d.b.6.4.a.3.1t.1o.3.l.e.i.5.h.2.3.4f.a.5.5.c.1.3.4.1n.1n.4.j.h.f.7.f.3.3.4g.a.3.6.g.4.1n.1o.3.j.h.d.a.e.3.2.4j.g.i.1.1p.1p.3.h.i.c.c.d.g.2.48.e.27.1q.4.e.k.b.d.e.e.3.4b.c.1.2.23.1r.3.b.n.a.e.f.d.3.4g.b.22.1s.2.a.p.8.i.d.c.3.4i.a.21.22.s.6.k.c.d.3.4j.7.22.20.u.6.k.d.c.4.4l.4.22.1x.x.6.k.d.c.5.4l.3.c.4.1n.1v.6.2.r.5.k.2.3.8.d.5.4k.3.9.g.1f.22.r.5.k.2.4.5.f.4.4m.3.8.g.1g.21.r.4.l.2.5.3.h.3.4n.r.1g.1z.t.2.2.1.j.2.5.2.i.5.4m.r.1f.1z.w.3.i.3.o.5.4s.n.1e.1x.y.2.j.3.o.4.4t.n.1f.1v.y.2.k.3.f.2.7.2.4u.r.1c.b.5.1d.1g.2.3.4.d.4.52.t.1c.1.e.1c.1g.3.2.4.c.5.52.t.1v.17.1i.8.b.5.52.v.1u.16.1k.8.8.7.51.x.1t.14.1n.7.5.a.50.y.1t.13.1p.5.6.b.9.2.4o.z.1s.12.1q.5.6.b.1.4.4t.13.1p.11.1s.5.5.a.1.4.a.3.4h.15.1n.10.1u.5.5.8.2.4.a.4.2.2.4c.17.2.1.1j.y.1v.6.4.8.2.4.b.a.49.1b.1j.x.1w.5.9.2.3.4.b.d.9.1.3v.1d.1i.w.1y.4.e.5.c.d.6.2.3w.1f.1g.v.20.3.x.b.4.2.3x.1f.1g.v.21.4.2.1.t.b.43.1f.1g.u.22.8.r.b.44.1d.1h.u.26.5.r.7.1.3.43.1d.1h.u.2f.4.3.1.i.3.3.3.b.2.3q.1b.1i.v.2f.2.4.1.p.2.c.1.3q.1a.1k.u.7h.19.1k.u.2u.2.9.1.4b.18.1l.u.9.1.2i.7.5.3.4b.16.1l.v.8.3.2g.8.5.3.4b.16.1k.w.8.3.2b.3.1.8.6.4.4b.15.1k.w.7.4.2a.e.5.5.4c.13.1k.w.4.7.29.g.4.5.4d.12.1k.u.6.6.29.r.4e.10.1k.s.8.6.29.r.4f.y.1m.q.9.6.28.s.4f.y.1m.p.a.5.26.w.4e.x.1n.p.a.5.23.11.4c.x.1o.o.9.6.22.13.4b.w.1q.o.8.5.21.16.4a.t.1t.o.8.5.21.16.4a.q.1w.n.9.5.21.17.48.q.1x.m.b.3.22.18.47.p.1y.l.2h.18.47.p.1z.k.2h.18.47.p.1z.j.2j.18.45.q.20.i.2j.18.45.p.21.h.2l.17.45.o.23.f.2m.16.46.n.25.d.2n.16.46.m.26.c.2o.e.6.m.46.m.26.b.2p.a.b.k.47.l.27.4.2w.5.h.i.47.k.5a.3.k.g.47.i.61.d.q.1.3g.j.62.c.q.3.3e.i.64.a.s.4.3c.h.67.5.v.4.3c.e.79.4.3d.d.7a.3.3e.c.6f.4.q.5.3d.c.6g.4.p.3.3g.c.6h.2.p.3.3h.b.77.4.3i.a.76.5.3j.9.77.5.3i.a.79.2.3j.b.at.a.au.9.av.8.aw.8.9.2.am.7.9.1.an.7.ay.7.az.6.14y"},
+"europe":{name:"Europe",desc:"the old continent",w:300,h:200,rle:"135.4.7q.q.7l.w.7e.12.78.14.6w.1d.6u.1i.6p.1p.6.3.6b.24.66.28.62.2g.5u.2t.5h.2y.5b.35.55.3a.r.2.47.3f.o.7.40.3k.m.6.3y.3q.j.5.3w.3t.i.5.3v.3w.f.6.3u.3x.e.7.3s.40.e.6.3r.41.g.4.3q.42.g.4.3p.30.6.v.i.4.3n.32.c.n.8.6.6.4.3m.35.g.d.9.c.2.5.3l.39.j.1.d.l.3j.1l.7.1k.t.o.3i.1i.e.1h.r.q.3h.1h.h.1g.q.r.3g.1h.j.1f.q.r.3e.1i.j.1g.b.3.d.q.3d.1i.i.1i.9.8.a.q.3c.1j.g.1k.9.c.6.q.3a.1m.c.1o.9.17.38.1n.b.1s.8.16.36.1n.b.1y.3.17.34.1n.b.3a.32.1n.b.3c.30.1n.c.3d.2y.1n.d.3e.2v.1o.d.3g.2s.1p.e.3h.2p.1p.h.3h.2m.1r.h.3i.2k.1t.h.3i.2j.1t.j.3h.2i.1t.k.3h.2h.1u.l.3g.2i.1s.m.3g.2i.1s.m.3g.2i.1s.m.3g.2i.1t.l.3g.2i.1u.j.3h.2i.1v.i.3h.2i.1x.j.3e.2i.1y.l.i.d.2g.2j.1z.k.c.k.2e.2j.1z.l.4.r.2e.2j.1y.1g.2f.2j.1x.z.7.9.2h.2j.1w.u.33.2k.n.4.13.s.36.2k.m.6.11.t.36.2k.k.9.x.w.36.2l.h.c.v.x.36.10.a.1d.e.d.u.10.34.z.b.1g.7.i.s.13.32.y.b.26.s.14.31.x.b.28.r.14.31.w.l.1s.2.5.r.t.3.8.31.w.l.1p.5.6.q.q.7.7.31.v.l.1p.6.7.o.q.9.5.32.v.l.1k.a.8.o.p.b.3.33.v.l.1j.b.9.n.o.3i.v.k.1j.d.9.l.p.3i.w.i.1k.e.9.j.q.3i.x.g.1l.e.9.j.q.3i.x.f.1m.e.9.c.5.1.r.3i.x.g.1l.b.7.g.y.3i.x.k.1h.9.6.i.z.3i.y.k.1g.9.6.h.10.3i.11.h.1g.9.6.8.1a.3h.r.1.9.i.1g.8.8.5.1a.3i.m.8.7.j.1g.8.8.4.16.3m.k.c.5.k.1f.8.a.1.r.4.9.3p.i.f.b.e.1e.9.y.a.5.3q.h.g.c.g.1b.c.8.2.i.48.f.h.e.g.1b.c.5.7.b.4c.d.j.f.f.1b.q.6.4f.c.j.g.g.19.5c.c.j.g.h.10.5k.d.i.f.i.u.5q.d.j.7.q.p.5u.e.h.7.r.n.5w.e.h.7.s.l.5x.e.g.9.x.e.5y.d.g.a.x.e.5y.c.g.b.x.d.5z.c.e.c.y.c.60.c.b.d.z.d.60.d.8.f.y.d.61.11.x.c.62.14.v.a.63.14.v.6.67.13.u.4.6b.11.u.4.6d.10.j.g.6d.y.c.p.6d.x.5.w.6e.y.3.w.6f.1u.6i.1h.2.7.6m.1h.4.2.6p.1h.6v.1i.6u.19.1.8.6u.14.78.13.79.13.79.13.79.13.79.17.75.1b.71.1d.6z.1e.6y.1g.5t.4.z.1h.5p.7.z.1i.5i.b.11.1i.4r.5.k.d.11.1j.4p.8.g.f.11.1k.4o.e.a.f.11.1k.4n.f.a.e.12.1k.24.2.2f.g.c.c.13.1k.22.5.2d.f.f.a.14.1k.21.6.2c.g.k.2.17.1k.21.6.3.2.27.j.h.2.17.1k.21.7.1.4.25.l.a.9.16.1k.20.e.22.n.8.d.14.1k.20.f.20.o.5.i.12.1k.21.e.1z.r.1.n.z.1k.1f.5.i.e.1y.1h.x.1j.1f.9.g.e.1x.1j.v.1j.1e.b.h.d.1w.1k.u.j.g.j.1b.g.i.c.1u.1n.s.h.2b.h.i.e.1r.1p.r.f.1w.b.4.k.i.g.1n.1s.p.e.1u.12.i.h.1l.1w.m.e.1t.v.3.6.i.i.1j.1x.l.f.1s.u.4.7.i.j.1h.1z.j.f.1s.t.5.8.i.l.1e.20.i.f.1s.t.6.8.j.l.1c.20.i.f.1s.t.6.a.i.l.1c.1z.i.f.1s.u.4.c.n.h.1a.p.e.w.i.f.1r.v.4.e.l.h.1b.l.k.t.i.g.1o.y.2.g.l.g.1d.h.o.q.j.g.1n.1j.k.f.1f.d.t.l.l.h.1i.14.1.n.i.c.1n.3.z.9.1.5.n.h.1f.15.4.n.j.a.17.7.2d.h.1e.13.8.o.j.8.p.9.8.8.2d.g.1e.15.8.p.j.6.p.a.6.8.2e.g.1d.16.8.q.b.2.6.5.p.b.3.2.2m.g.1c.17.8.r.9.6.4.4.i.2.5.f.2n.f.1d.17.8.t.7.7.2.7.g.3.3.f.2o.f.1c.18.8.u.6.h.g.j.2p.e.1d.18.8.u.7.h.f.h.2r.d.1d.19.7.w.7.g.g.g.2r.d.1d.19.7.x.6.h.g.g.2q.d.1e.19.3.10.6.i.e.i.2p.d.1f.2b.4.l.e.h.2p.d.1f.2a.4.n.e.g.2p.e.1c.2c.4.n.f.e.2q.f.1a.2d.3.p.f.d.2q.g.19.1w.4.5.6.2.3.p.g.c.2q.h.17.1x.f.v.f.e.2o.h.17.1x.f.v.c.1.2.f.2n.h.14.21.e.v.b.k.2m.h.12.1m.1.j.b.w.9.l.2m.g.12.16.6.8.7.i.9.w.8.n.2l.g.2.2.3.5.p.15.a.3.b.1.2.i.5.x.7.n.2l.t.n.r.16.k.2.y.8.n.2k.t.a.u.1f.1o.5.u.a.5.e.6.1e.u.8.s.1h.2q.7.8.b.9.1c.v.5.t.1i.2s.3.b.6.d.1c.x.2.s.1k.3p.1c.x.2.o.1p.3p.1b.v.6.i.1u.1u.2.1s.1b.v.8.4.1.a.1v.1u.4.3.1.1a.1.a.1c.u.j.3.1x.1w.c.z.6.a.1c.t.2k.20.8.w.9.a.1c.t.2j.35.8.b.1c.s.2j.38.3.e.1c.s.2i.3q.1c.r.2i.3q.1d.q.2j.3p.1e"},
+"africa":{name:"Africa",desc:"deserts and savanna",w:250,h:260,rle:"10.t.1a.a.k.b.9.27.1a.s.1b.a.l.7.d.27.19.q.11.3.b.8.l.6.f.29.16.p.r.6.3.6.e.4.m.5.f.2a.1c.h.f.u.e.2.m.5.g.2e.18.6.j.10.15.2.l.6.4.9.4.1m.19.4.j.11.1u.1.9.1.b.1l.1a.3.h.13.2g.1l.19.5.b.19.2f.1l.19.b.3.1a.1a.1.1.5.o.5.6.1l.18.1p.1d.4.n.5.7.1l.18.1p.24.4.8.1l.17.1p.2h.1l.16.1p.2h.1m.15.1r.2g.1m.13.1v.2d.1n.11.1y.2c.1n.10.21.29.1o.z.29.o.6.18.1o.y.2d.j.a.15.1p.y.2f.g.d.13.1p.x.2h.f.i.y.1p.x.2i.e.o.e.1.c.1q.w.2k.d.r.8.7.8.1r.w.2o.9.v.2.e.2.1s.x.2q.5.36.x.2s.2.37.x.61.x.5p.5.7.w.5p.7.6.v.5q.8.5.t.5s.8.5.s.5t.9.4.r.5v.9.3.p.5x.9.3.m.4m.3.1c.9.2.k.4n.5.1c.u.4m.6.1d.s.4n.7.1d.q.4o.8.1d.o.4q.7.1e.m.4r.8.1d.l.4t.7.1d.2.2.h.4t.8.1h.g.4u.8.1g.f.4w.8.1f.f.4w.8.1e.f.4y.7.1e.e.50.7.1e.c.52.8.1d.a.52.a.1c.a.52.b.1b.9.54.a.1b.9.55.a.1a.9.56.9.1a.8.58.8.1a.7.5a.7.1a.7.5a.7.1a.7.5b.7.19.7.5b.7.19.8.59.9.18.9.58.9.18.9.59.a.16.9.59.b.15.9.59.c.14.9.59.d.13.9.5a.c.13.9.5a.d.12.a.5a.c.12.a.5b.c.11.a.5d.a.11.a.5d.c.z.9.5f.c.y.9.5f.c.y.8.5g.d.x.8.5h.c.x.8.5h.c.x.8.5i.b.x.8.5j.a.x.7.5l.9.w.7.5n.8.u.8.5q.6.q.c.5r.6.n.f.5r.5.l.i.5r.4.j.l.5r.4.f.o.5s.3.d.p.5u.2.8.v.5u.2.6.w.5v.13.5w.13.5u.q.2.c.5u.o.4.f.5s.h.a.g.5r.e.d.h.5r.a.g.i.5r.2.n.i.6f.l.6d.m.6c.n.6a.o.6a.p.69.p.68.r.67.r.66.s.66.u.63.w.62.x.60.10.5y.11.5w.14.16.b.4d.15.12.f.4b.17.z.i.4a.19.h.2.b.l.49.1b.a.d.3.p.47.1e.6.18.8.2.3v.2u.3.7.3u.34.3t.36.3r.38.3p.3a.3n.3b.3m.3c.3l.3d.3k.3d.3j.3f.3i.3g.3g.3i.3f.3j.3e.3k.3c.3l.3c.3m.3b.3n.3a.3n.3a.3o.39.3p.39.3p.38.3r.36.3s.35.3u.33.3w.31.3y.2z.40.2y.41.2w.43.2v.44.2t.45.2t.46.2r.48.2p.4a.2n.4b.2n.4b.2n.4c.2m.4c.2m.4c.2n.4c.2n.4c.2m.4c.2m.4c.2l.4e.2k.4e.2k.4e.2k.4e.2l.4c.2m.4c.2n.4c.2m.4c.2n.4c.2n.4b.2n.4c.2n.4b.2n.4b.2m.4c.2m.4c.2n.4a.2o.t.2.3f.2o.t.3.3d.2p.t.3.3c.2q.s.5.3a.2r.s.5.39.2s.r.6.39.2s.p.9.38.2s.p.9.38.2t.o.9.37.2u.n.a.37.2t.m.d.36.2t.l.e.35.2t.l.e.36.2t.i.h.36.2s.f.k.37.2r.g.k.37.2p.i.j.38.2n.j.k.38.2l.l.j.39.2i.o.j.39.2h.p.j.3a.2f.q.j.3a.2e.r.i.3c.2c.s.i.3d.2a.t.i.3d.29.v.h.3e.27.w.g.3f.26.x.g.3g.25.x.f.3h.25.w.g.3h.25.v.h.3i.25.u.g.3k.24.t.h.3k.25.r.i.3l.24.r.i.3m.23.r.h.3n.23.r.h.3n.23.r.h.3n.23.s.f.3o.23.s.f.3o.23.t.e.3o.23.t.d.3q.22.t.d.3q.20.v.d.3q.1z.w.c.3r.1w.10.a.3t.1t.14.5.3w.1s.17.1.3y.1r.58.1r.57.1r.57.1r.57.1q.59.1p.59.1p.5a.1o.5b.1m.5d.1l.5e.1j.5f.1i.5h.1g.5i.1f.5k.1d.5l.1d.5m.1b.5o.19.5p.18.5r.16.5t.14.5u.13.5v.12.5w.11.5w.10.5y.z.60.w.62.t.65.i.2.7.68.c.6n.7.6t.3.uw"},
+"asia":{name:"Asia",desc:"the big east",w:320,h:180,rle:"26.d.1u.1v.1u.g.8.6.25.a.1y.1r.4u.b.1z.1s.4u.9.1n.2q.b.4.17.5.2i.9.1o.2r.9.e.z.4.2f.a.x.6.8.2.d.3g.t.1.3.4.2f.9.x.a.5.3.c.3g.r.h.27.a.w.b.4.4.3.3p.r.q.1y.a.v.b.4.3y.7.2.7.1.8.s.1y.a.s.d.3.40.5.1m.1q.8.q.f.3.5t.2l.g.2.5u.2k.g.2.5z.1y.4.e.e.3.62.1v.b.9.c.3.6a.1o.e.6.c.3.6c.10.4.a.4.2.i.3.d.3.6f.b.6.c.1l.3.6h.8.7.7.1q.3.6i.7.6.5.1s.3.6j.8.5.4.1r.4.6k.8.20.2.65.6.a.1.8g.e.8i.e.8j.5.1.6.8k.4.6.2.8l.3.2g6.4.8o.9.8n.2.1.5.h6.6.5.3.8c.k.8a.m.89.n.87.p.85.r.84.s.82.u.80.w.7z.x.7x.z.7x.z.7y.y.7z.4.3.q.88.4.2.i.89.2.3.i.8f.h.8f.h.8f.h.8f.h.89.2.4.h.88.3.5.g.88.4.4.g.88.4.5.f.88.4.5.f.88.3.7.e.87.4.7.e.87.4.3.i.86.5.3.i.85.6.3.i.85.6.3.i.84.7.4.h.v.1.y.5.64.8.5.g.f.2.a.6.t.a.62.9.5.g.e.6.6.7.s.b.61.v.d.7.7.5.q.d.61.w.c.8.7.3.r.b.63.x.b.a.5.5.p.b.63.d.3.i.a.c.2.9.n.a.63.d.5.h.a.q.l.9.61.f.a.c.9.s.l.9.5z.f.c.b.8.u.k.9.5y.e.e.b.8.x.h.b.5o.3.3.f.b.f.8.y.h.b.5m.m.a.g.8.y.h.b.5k.o.5.2.2.h.9.9.a.e.i.e.5f.p.4.m.9.8.e.a.k.e.5d.r.3.m.7.3.1g.d.5d.q.4.o.5.2.1i.8.4v.1.k.r.5.o.1o.8.4t.4.h.t.5.p.1n.9.4q.5.h.u.5.o.1n.a.4p.6.3.6.7.v.5.p.1m.b.4l.9.1.8.8.u.5.p.1l.d.4k.i.9.s.5.p.1m.d.4k.h.b.q.5.r.1m.c.4m.5.1.a.a.p.6.s.1m.b.4n.2.6.a.8.n.7.t.1n.8.4w.b.8.h.c.u.6o.c.9.h.c.y.3.4.6.3.62.e.9.g.d.1f.60.f.9.f.e.1f.5z.g.8.a.j.17.4.5.5y.h.8.7.l.18.3.6.5z.g.5.9.k.1i.61.r.g.1o.61.q.f.1p.63.o.c.2.1.1q.63.n.a.1.1.1t.65.m.6.1.2.1w.66.m.4.1z.68.l.4.1b.1.2.1.k.68.l.4.1b.8.3.8.4.69.l.3.1c.6w.20.6w.20.6w.20.1o.4.55.1z.1o.5.53.20.1o.6.52.20.1o.6.52.20.1p.6.50.21.n.3.10.7.4x.22.n.4.10.8.4u.23.n.5.10.8.7.2.4j.24.n.6.10.a.2.4.4j.24.o.5.10.e.4k.25.o.6.12.b.2.1.4g.26.p.5.12.a.3.7.4a.26.p.6.11.9.4.c.1.c.3r.5.2.20.q.5.11.8.5.q.3p.5.3.20.r.5.11.5.8.q.3n.5.4.20.r.7.1d.q.3l.6.4.20.r.8.1g.o.3h.7.4.21.r.8.1h.o.3e.a.3.21.s.8.1h.o.1k.1.1o.e.2.22.u.6.1h.o.1j.3.1m.f.2.22.v.5.1h.o.1j.3.1i.2n.v.5.1g.q.1a.b.16.2.8.2p.v.5.1f.t.17.d.13.5.4.2s.v.6.1e.v.1.3.11.d.12.6.3.2t.v.7.1b.11.10.f.10.7.3.2t.v.8.19.12.z.h.y.8.4.2s.w.8.18.12.x.k.w.8.5.2s.w.9.17.12.v.m.w.7.5.2t.w.9.15.14.u.o.v.7.5.2t.x.9.13.16.s.q.v.6.4.r.2.21.y.8.13.16.r.r.w.z.5.1z.z.8.10.18.q.t.v.z.5.1z.10.8.y.19.p.u.w.y.6.1y.10.9.t.1d.o.v.x.x.6.1y.10.9.q.1h.m.v.6.2.r.w.5.1z.11.8.p.1i.k.x.5.4.r.u.6.1z.12.7.p.1i.i.18.s.t.5.20.13.6.n.1l.g.19.t.s.4.21.14.5.k.1p.f.19.t.s.4.21.16.4.h.1r.f.19.t.t.4.20.17.3.f.1u.f.18.u.t.7.1w.17.3.c.1x.f.19.t.t.8.1v.18.2.a.1z.f.19.t.s.4.2.3.1v.1g.23.f.1a.s.t.2.4.3.1u.1e.25.e.1b.4.2.m.12.3.1r.1c.28.d.1b.4.6.i.13.2.1r.1b.i.2.1q.c.1b.4.7.h.13.3.1q.1b.d.7.1q.c.1b.3.8.g.x.3.3.4.1q.1c.8.b.1r.b.1b.3.9.e.y.9.1r.1d.3.f.1r.b.1b.3.a.b.t.2.5.9.1r.1v.1s.9.1c.2.d.8.t.2.7.5.1.2.1r.1u.1t.8.1d.2.e.6.t.2.8.4.1v.1u.1t.7.3.1.1a.3.d.5.t.2.a.2.5.2.1p.1u.1u.6.2.3.18.5.c.3.u.2.h.4.1o.1t.1w.4.3.4.17.6.c.1.1d.5.1o.1t.1w.3.4.5.16.6.1l.a.1o.1s.1y.1.5.5.17.5.1k.b.1o.1s.24.6.18.3.1j.c.1o.1r.25.5.1a.3.1i.2.3.7.1o.1r.25.5.1a.5.12.2.h.7.1o.1q.27.4.1b.5.11.3.h.5.1p.1q.3m.7.y.5.g.4.1q.1p.3n.8.w.8.28.1o.3c.6.7.7.u.b.27"},
+"namerica":{name:"North America",desc:"coast to coast",w:300,h:180,rle:"3x.a.x.7.3.v.1j.k.3d.1.j.4.16.4.d.6.a.1.1p.i.36.j.1i.7.d.2.23.g.36.l.q.1.b.9.3.d.9.2.8.3.3.7.1j.f.35.p.k.5.9.a.3.c.5.8.3.8.2.a.1h.e.34.r.4.1.6.1.4.8.8.b.3.a.6.x.1h.d.34.15.1.8.8.e.1.6.9.z.1g.d.33.f.2.z.8.d.2.5.8.12.1e.d.33.e.2.10.b.9.3.5.9.14.1a.e.x.1.28.a.4.10.c.5.4.8.7.15.1.3.16.1.2.a.v.7.26.3.a.10.j.a.7.1a.17.a.p.k.2d.12.g.b.7.1e.11.b.k.z.1d.3.p.13.d.c.b.1c.x.c.i.1g.q.d.3.2.4.1.e.13.6.i.e.1a.w.c.h.1p.9.s.2.7.9.13.5.m.c.b.b.o.w.6.1.4.f.1u.4.18.4.11.7.9.2.c.1.2.8.b.c.n.14.3.9.4a.5.1.9.7.4.g.6.b.c.m.14.4.9.3m.e.a.f.6.4.h.5.b.d.m.10.8.b.3l.a.1.3.e.9.s.4.c.b.5.4.i.x.8.d.3v.1.1h.2.e.a.5.5.m.r.9.f.5r.a.5.6.m.p.a.g.5o.m.s.l.9.c.5q.n.t.l.9.8.5n.t.g.3.b.l.9.6.5p.s.g.5.8.o.8.6.5m.1.5.g.q.6.5.q.7.8.5j.2.8.c.u.z.6.a.9.2.56.2.b.9.w.x.6.m.53.4.c.9.1.a.l.w.6.m.4y.9.7.2.6.j.k.w.6.i.50.b.4.6.4.k.j.x.6.b.55.d.1.y.h.y.3.c.53.l.3.t.a.15.1.b.53.m.2.7.2.3.5.4.3.a.6.1g.52.w.3.3.e.1u.51.y.1.4.g.1t.4z.14.h.1s.4z.14.l.1o.19.4.3l.15.l.1l.3.3.u.1.a.8.3i.16.k.b.2.19.1.9.n.3.6.l.39.16.k.a.4.1j.l.5.3.r.35.15.m.8.6.1i.l.11.33.14.o.6.8.1o.e.12.35.12.p.3.a.1r.a.16.32.12.12.1q.d.19.2w.13.12.1o.5.3.6.1a.2w.13.12.1l.6.5.4.1c.32.w.12.1j.6.1p.33.t.12.1h.6.1s.34.r.13.1c.9.1u.35.o.15.1a.4.2.1.1x.38.k.18.15.5.24.3e.a.1c.12.3.28.3d.7.1j.3a.3c.7.1k.32.3.5.3b.8.1k.31.3.6.3b.7.1m.30.2.7.3a.8.1m.30.1.7.3b.7.1m.39.3a.7.1m.3a.3a.6.1m.3b.3a.4.1m.3c.51.3b.4u.2.5.3a.4t.4.4.3b.4r.5.5.3e.47.6.6.a.6.3e.45.8.5.9.a.3d.40.3.6.6.1.8.d.3c.5.2.3r.3.8.d.f.3c.4.2.41.e.g.3c.4.1.41.e.g.3d.45.e.h.3c.46.l.8.3e.46.p.3.3e.4a.3.2.3x.4b.1.4.3w.4g.3w.4e.3y.3z.2.a.41.3y.3.7.43.3x.4.6.45.3u.8.3.47.3r.4l.3q.4m.3q.4m.3r.4l.3s.4k.3s.4k.3n.4p.3m.4q.3j.4u.3h.4v.3h.4v.3g.4x.3e.4y.3e.4z.3c.51.3a.52.3a.53.38.55.37.55.38.55.37.56.36.57.34.58.33.5a.2z.5h.2u.5k.2q.5n.2o.5p.2m.5q.2l.5r.2j.5u.2h.5v.6.2.29.5w.4.4.28.5w.4.4.28.5x.3.4.1p.3.1.2.d.5x.4.4.1n.9.3.2.6.5y.4.3.1a.7.6.f.6.5z.3.3.17.b.2.i.5.60.3.3.15.w.5.60.4.3.12.y.6.5z.4.4.10.z.6.5y.6.4.y.10.6.5y.7.4.x.10.7.5z.6.4.w.11.6.5.2.5u.4.5.v.12.5.5.3.5u.4.4.v.12.5.63.3.4.v.13.4.63.4.5.t.14.3.63.4.6.r.1c.2.5y.4.6.q.1c.2.60.3.6.p.1d.1.61.3.6.o.7g.2.7.n.7g.2.8.m.11.6.6k.l.y.b.6i.l.x.3.3.a.6f.k.x.1.9.8.6d.l.l.1.m.7.6c.l.i.8.k.7.6a.l.h.9.l.7.69.m.g.8.o.8.2o.2.3g.n.e.9.p.7.2o.3.3f.n.e.9.10.7.2d.2.3h.n.c.a.10.9.5w.m.a.a.11.b.5v.n.5.d.o.2.7.3.1.b.3.3.5r.12.p.3.6.2.4.3.9.3.5u.z.q.2.d.1.69.x.7g.w.7j.s.7n.p.7p.5.4.h.2.5.7q.n.7q.o.7p.n.7q.m.7r.l.7v.g.7z.d.82.a.83.9.84.8.s.3.7a.7.r.4.2.2.77.6.q.5.1.5.75.6.l.h.74.7.j.o.4.9.6l.7.j.p.2.a.6m.7.i.10.6q.5.6.4.6.12.6q.6.2.8.3.13.6r.a.2.1a.6q.9.4.1b.6t.4.4.1c.6t.2.5.1d.70.1d.l"},
+"samerica":{name:"South America",desc:"the long south",w:200,h:280,rle:"ca.2.5h.4.5f.5.4.2.57.7.4.3.55.7.4.7.4x.b.3.a.4s.u.4p.w.6.1.8.8.3.3.3v.14.6.9.3.3.3v.g.2.o.2.a.3.4.3u.g.3.11.1.3.3w.g.3.15.3f.6.a.i.2.17.3b.a.7.1t.33.2.3.d.5.1u.33.a.3.25.32.8.6.27.2z.7.8.28.2y.6.8.29.2y.6.7.2a.2z.4.8.2a.3b.29.3c.29.3b.2a.3b.2a.3a.2b.39.2d.5.5.2x.2q.2t.2v.2q.2v.2p.2x.2n.2y.2m.2z.2l.30.2k.31.2j.32.2i.32.2h.34.2g.34.2f.35.2c.39.2b.39.2b.3a.2a.3b.28.3d.26.3e.24.3g.22.3h.23.3g.24.3f.24.3h.23.3l.1y.3p.1v.3p.3.2.1p.3r.1.7.1k.43.1i.44.1g.46.1e.47.1c.49.1c.48.3.1.19.4f.17.4o.w.4p.u.4s.r.4v.n.4y.l.50.k.52.h.54.h.55.f.5b.a.5b.9.5b.9.5b.9.5c.9.5b.a.5a.b.5a.b.59.c.58.d.57.d.57.e.55.g.54.g.54.h.53.h.52.j.50.k.50.l.4y.m.4x.o.4v.p.4t.s.4r.t.4q.v.4p.v.4o.x.4n.y.4l.z.4k.11.4i.12.4i.13.4g.15.4e.16.4d.17.4d.17.4d.18.4c.18.4c.19.4b.1a.4a.1c.48.1d.47.1f.45.1g.44.1i.41.1l.3z.1n.3x.1p.3v.1r.3t.1s.3s.1t.3q.1v.3p.1x.3m.1z.3l.1z.3l.20.3k.20.3j.21.3j.21.3j.21.3i.22.3h.23.3h.23.3g.24.3f.25.3f.25.3f.25.3f.25.3e.26.3d.27.3c.28.3b.28.3b.29.34.2g.30.2k.2y.2m.2w.2o.2t.2q.2s.2s.2q.2u.2p.2v.2o.2w.2n.2x.2m.2y.2l.2z.2l.2y.2l.2z.2l.2z.2l.2z.2m.2y.2m.2y.2m.2y.2l.2y.2m.2y.2m.2x.2m.2y.2m.2y.2l.2z.2k.30.2j.31.2i.32.2h.33.2h.32.2h.33.2g.34.2g.34.2f.35.2d.38.2b.39.2a.3a.29.3b.28.3b.28.3c.28.3c.27.3d.26.3d.26.3e.25.3e.25.3f.1m.1.i.3f.1n.5.b.3g.1p.b.1.3j.1r.3s.1s.3s.1s.3s.1s.3r.1u.3q.1v.3o.1w.3n.1x.3m.1y.3m.1x.3n.1w.3o.1v.3p.1v.3p.1t.3s.1o.3w.1i.42.1b.49.1b.48.1c.48.1c.47.1c.48.1c.48.1d.47.1c.48.12.3.3.4b.12.4i.12.4i.12.4i.13.4g.19.4b.4.2.13.4b.3.3.11.4d.3.3.z.4g.2.3.x.4m.x.4n.x.4n.x.4h.13.4h.13.4h.12.4i.12.4i.w.4n.w.4o.v.4o.w.4n.x.4m.z.4m.z.4o.y.4m.11.4i.12.4g.14.4g.13.4g.14.4g.11.4i.11.4j.10.4l.y.4m.x.4n.x.4n.w.4o.t.4r.s.4t.q.4v.p.4v.p.17.2.3l.r.z.b.3j.r.x.d.3k.r.v.d.3l.r.w.2.4.1.3r.q.4w.o.4x.o.4v.f.1.a.4v.p.4w.p.4x.p.4w.q.4w.q.4x.r.4v.q.4y.e.2.5.53.9.5g.1.9i"},
+"mideast":{name:"Middle East",desc:"desert crossroads",w:260,h:200,rle:"0.0.r.x.h.15.19.r.4.5.2g.u.m.12.1b.q.3.6.2h.q.r.10.1c.q.1.8.2i.m.w.w.1e.z.2k.h.11.q.1i.z.2j.1.6.8.16.l.1l.z.2e.4.1p.5.1y.z.1p.4.e.a.3s.y.1m.c.9.b.3t.n.4.4.1n.e.6.c.3v.l.1x.d.5.3.49.h.1y.d.2.3.4b.h.1y.h.48.l.1w.i.48.p.1t.h.49.q.1s.g.4a.p.1t.f.4a.q.1t.f.4a.p.1u.g.49.q.1t.h.47.t.1r.i.45.v.1q.i.44.x.1p.h.45.x.1p.g.46.x.1p.g.46.x.1p.g.46.x.1p.h.46.v.1q.i.45.v.1q.j.44.w.1p.k.44.v.1p.l.48.q.1p.l.4a.o.1p.m.4a.n.1p.n.4b.k.1q.n.4f.a.1w.o.1b.3.56.x.b.8.i.9.51.z.8.b.e.b.51.11.5.d.c.c.51.27.51.28.50.28.50.28.51.1t.2.b.5d.1b.9.b.51.1.e.17.9.c.51.5.a.15.b.c.51.1k.a.e.50.1k.7.h.50.1n.1.j.51.27.51.26.52.25.53.24.54.24.54.24.54.23.55.23.55.22.56.22.56.21.57.21.57.21.57.20.58.20.58.20.58.1z.5f.1t.5g.1r.5r.t.1.n.5v.j.b.j.5z.d.e.h.63.9.l.9.68.3.1az.4.71.1.1.b.6u.e.6u.f.6t.f.6t.g.6s.h.6s.g.6s.h.6s.g.6s.h.6s.h.3w.1.2u.h.3w.2.6.2.2l.i.3v.3.5.5.2j.i.3v.3.3.7.2i.j.3u.4.1.9.2i.l.3s.e.2j.m.3q.d.2k.m.3p.e.2k.n.3o.e.2k.n.l.2.30.f.2k.n.g.8.2z.e.2m.n.c.b.2y.f.2m.q.6.d.2z.f.2l.t.1.g.2y.f.2l.14.2.4.2z.f.2k.13.3.4.2z.f.2k.5.3.u.3.6.2z.f.2j.4.5.s.4.6.2z.g.2i.4.5.r.5.6.30.g.2h.3.6.q.6.f.2s.g.2h.2.6.p.7.k.2n.g.2p.o.8.p.2j.g.2o.n.9.v.7.6.20.g.2o.m.a.18.21.f.2n.m.c.17.22.e.2n.l.d.17.23.e.2m.k.f.16.24.d.2n.i.g.16.24.e.2n.g.i.15.25.g.3k.13.26.g.3l.11.25.i.3n.y.25.j.3r.t.25.k.3r.s.25.k.3s.r.25.l.3s.q.26.l.3r.q.27.k.3s.p.28.k.3s.o.2a.i.3v.l.2b.h.3v.l.2c.g.3v.l.2d.f.3u.m.2e.e.3u.m.2e.e.3t.n.2f.d.3s.o.2f.d.3s.o.2f.e.3q.p.2g.d.3p.q.2g.e.3n.r.2f.f.3m.s.2f.g.3k.t.2f.h.3j.t.2f.i.3h.u.2f.i.3e.x.2f.l.3a.y.2g.l.38.z.2g.m.37.z.2g.n.36.z.2g.o.35.z.2h.o.34.z.2h.o.34.z.2h.o.34.z.2h.p.33.z.2i.o.2z.13.2i.p.2w.15.2j.o.2v.16.2l.n.2t.17.2m.m.2t.17.2o.l.2s.17.2p.l.2q.18.2p.m.2j.1e.2q.m.2h.1f.2q.n.2g.1f.2r.n.2f.1f.2r.n.2e.1g.2s.m.2c.1i.2s.n.25.1o.2s.o.22.1q.2t.n.1x.1v.2t.o.1t.1y.2t.o.1s.1z.2u.n.1s.1z.2u.n.1r.20.2v.m.1r.20.2w.l.1r.20.2x.k.1q.21.2y.j.1o.23.30.g.1m.26.31.g.1i.29.33.e.1f.2c.34.e.1a.2g.35.d.18.2i.37.b.17.2j.38.a.15.2l.39.a.13.2m.3a.9.12.2n.3b.9.v.2t.3c.8.t.2v.3c.8.s.2w.3d.7.p.2z.3e.6.h.37.3f.5.g.38.3h.4.d.3a.3i.3.c.3b.3j.2.7.3.1.3c.3k.3o.3l.3n.3l.3n.3l.3n"},
+"continents":{name:"Continents",desc:"six landmasses",w:360,h:200,rle:"24c.5.9s.a.9p.c.9o.e.4o.2.32.2.1s.f.4m.8.2u.7.1q.f.4m.8.2t.8.1q.g.4d.2.6.8.b.4.2c.a.1p.h.4d.3.6.2.2.4.a.4.1w.1.6.2.6.a.1o.j.4r.2.4.2.4.5.1u.4.4.4.2.d.1n.l.48.3.5.5.5.2.3.4.2.5.1t.t.1h.1.2.q.46.4.4.6.8.c.1r.v.2.6.17.w.46.3.5.6.6.d.1q.15.3.1.10.y.4f.5.5.7.1.7.1n.17.2.6.v.z.4f.5.5.g.1l.1g.j.1b.4f.3.7.i.1i.1i.i.1b.4o.l.1f.1k.g.1d.4n.m.1d.1m.3.2.3.1.3.1g.4o.m.1b.3e.4p.m.1b.3e.4n.o.k.2.p.3e.4n.p.h.6.m.3f.1n.1.30.p.g.7.k.3g.1m.3.32.m.g.7.j.3h.1l.4.33.m.d.a.h.3i.1k.5.33.s.4.e.d.3l.1j.7.33.1a.b.3m.1j.7.33.1b.9.23.5.1e.1j.9.32.1e.5.24.5.1d.1j.b.32.3m.6.1b.1k.c.32.3l.5.1b.1l.c.32.51.1m.b.33.4z.1n.b.33.e.4.4f.1p.b.33.d.7.4c.1r.a.33.b.a.4a.1s.9.34.a.b.2t.3.1e.1u.7.35.3.4.2.c.2r.4.1c.1y.5.3q.2r.4.t.2.g.20.2.3s.2r.4.q.6.f.5v.2r.2.q.8.e.5w.26.1.19.b.d.5y.23.3.17.c.e.4k.1.1d.1z.6.y.3.3.h.9.1.1.4j.5.1b.c.2.1.2.1h.9.4.5.n.4.1.m.4.4m.5.1c.a.7.1g.b.1.7.l.5i.6.1j.2.5.1i.k.h.5k.9.1j.1.3.1i.m.f.5m.9.m.1.q.2.2.1k.q.e.5n.7.m.4.m.1o.t.d.5m.8.n.5.g.1p.x.d.5p.4.n.7.b.1r.z.4.2.6.5q.1.p.f.2.1s.16.5.6f.2a.16.4.6g.2a.17.2.6i.28.4l.2.34.29.4j.5.31.2b.2.1.1e.2.30.4.33.2f.1c.3.2z.3.34.2h.12.4.5.2.2z.2.35.2h.m.2.e.5.5.2.2y.1.35.2i.m.5.b.6.4.2.2y.1.36.2i.c.7.1.7.a.7.4.1.65.2i.a.i.9.8.69.2i.a.i.a.8.67.2j.a.j.9.8.67.2k.9.k.9.8.67.2j.9.l.8.a.6b.2d.8.n.8.9.6c.2b.9.o.8.9.6b.2b.9.o.8.9.1x.4.4a.2c.7.q.1.2.4.a.1t.8.49.2e.4.19.1r.a.48.u.3.1.3.2r.1q.a.49.o.d.24.1.l.x.4.2.3.k.9.4a.n.f.2q.r.f.i.a.4a.m.h.2p.n.l.g.a.5.3.3w.1.5.k.j.i.7.20.m.n.f.a.4.8.3r.2.4.k.j.i.9.1z.i.r.f.a.4.b.3u.k.i.h.b.1z.f.v.e.b.2.d.3t.k.g.g.e.1z.f.u.e.r.s.3.2x.k.h.g.e.1y.g.t.e.s.s.3.2w.l.h.4.3.7.h.1x.f.u.d.t.3n.p.g.5.4.4.j.1y.d.w.3.3.4.v.3j.t.g.6.4.1.l.21.a.20.3i.v.h.7.p.21.9.21.3f.w.i.8.p.20.8.23.3e.v.j.8.p.20.7.24.3e.u.k.8.q.1z.6.26.3d.u.h.c.q.1y.3.29.3d.t.h.7.3.2.s.1x.3.29.3c.s.j.7.x.1y.3.28.3a.t.k.5.z.1y.4.27.38.w.i.5.10.1v.7.25.38.y.i.4.12.1m.3.5.9.23.38.w.k.4.13.1l.3.5.a.21.38.w.k.8.10.1s.b.20.38.v.m.8.10.1r.b.20.3.2.35.q.v.3.10.1r.9.21.3.3.35.c.2.1.4.6.1z.1i.1.d.4.20.4.3.35.b.9.5.20.1g.3.e.5.1x.3c.a.a.5.21.1d.5.f.3.1y.3b.a.c.3.22.g.2.3.2.l.a.2f.3c.a.c.2.24.e.9.j.a.2g.3c.8.e.2.b.3.1r.d.b.h.a.11.4.1.1.19.3b.7.s.5.1q.e.b.g.9.11.8.18.3b.6.t.5.1r.d.e.d.9.10.a.16.35.2.4.6.u.6.1q.e.2.3.9.c.9.z.b.15.36.2.4.5.w.6.1p.n.7.2.h.l.2.4.6.2.b.14.37.2.3.5.x.7.1o.q.4.2.h.k.r.13.36.b.w.d.6.5.18.r.n.j.r.14.33.d.t.f.2.b.17.s.m.j.r.14.32.a.1.3.t.t.16.t.k.k.s.13.31.a.x.v.15.w.g.k.u.11.31.b.v.y.14.y.e.j.v.v.3.3.30.c.v.13.10.y.c.j.v.w.34.d.w.15.y.z.a.j.w.z.31.d.w.15.x.10.a.h.x.12.13.2.h.2.1a.f.w.13.z.11.7.g.y.14.11.4.f.3.1a.f.w.r.2.9.10.11.7.f.z.14.10.6.d.4.1b.f.v.r.3.8.11.z.8.f.y.15.z.a.a.3.1c.f.x.q.1.9.11.z.8.9.13.16.z.b.7.1.1.3.1c.g.x.z.12.y.7.9.13.w.5.6.y.k.2.2.1d.f.x.10.2.3.w.z.5.9.13.w.8.4.y.o.1d.f.w.16.w.10.5.8.13.w.19.p.1d.f.v.17.w.10.5.6.15.w.13.1.3.q.1e.g.v.15.x.11.7.3.14.y.11.u.1f.g.v.14.x.12.8.1.15.z.z.u.1g.h.u.14.y.11.1e.z.v.z.1f.h.u.13.10.z.1e.10.v.10.1d.j.s.x.2.5.10.10.1d.10.w.z.1c.k.s.x.17.10.1d.11.v.y.1c.m.r.w.18.5.1.8.2.k.1d.11.w.w.18.1.3.n.r.w.1a.3.b.k.1d.11.w.w.17.s.q.v.1q.k.6.b.x.z.x.v.18.s.q.u.1s.6.2.b.5.d.w.x.z.v.18.t.p.t.1u.4.4.9.6.d.w.w.10.v.18.u.m.v.1u.4.4.8.7.c.x.w.z.u.19.v.l.v.1v.4.4.9.1.2.4.b.y.w.x.u.19.w.k.w.p.1.15.4.3.f.2.a.10.v.i.1.d.u.1b.y.f.z.o.2.14.5.2.n.14.v.h.5.9.u.1c.15.6.11.1u.u.14.v.g.7.8.8.1.k.1c.2d.1u.v.12.w.e.a.2.1.4.4.5.k.1d.2c.q.2.12.v.11.x.c.g.3.3.6.k.1e.2b.p.4.11.s.14.y.b.f.3.4.6.j.1g.2a.p.7.y.s.14.y.e.c.3.3.8.g.1k.1.2.1w.3.6.o.9.x.s.14.x.h.8.g.f.1p.1r.8.5.o.9.w.t.15.w.j.5.i.1.3.a.1q.1p.a.4.n.a.8.1.m.s.18.v.k.4.o.8.1q.1p.a.4.n.b.7.1.l.2.5.5.3.e.18.v.k.4.p.7.1p.1r.a.3.m.d.3.3.u.2.a.9.9.2.y.u.k.4.q.6.1p.1s.9.2.n.d.3.4.17.7.8.4.y.u.j.4.r.6.1p.i.2.18.9.1.n.e.2.5.17.5.6.8.1.3.u.t.1e.6.1p.i.3.17.y.c.3.6.16.3.7.d.w.r.1e.6.1q.i.3.17.x.d.2.6.1f.d.y.r.1d.5.1s.i.2.16.8.1.p.m.1e.d.y.t.1b.5.1r.1r.8.2.p.l.1e.c.10.v.18.7.1n.12.2.p.9.1.q.7.2.b.1e.c.11.v.17.8.1m.s.3.6.a.i.10.7.2.a.1k.7.12.u.17.9.1k.t.7.1.c.h.10.2.3.d.1k.7.14.t.17.a.1i.r.1.3.k.f.15.e.1j.7.15.s.1a.8.1h.x.j.f.14.f.1j.6.17.r.1b.7.1h.x.l.d.13.h.1i.5.19.r.1b.6.1j.s.2.2.m.9.14.i.1j.3.1b.p.1d.6.1j.k.3.3.3.3.m.7.14.m.2u.p.1d.6.1k.h.c.2.n.6.13.o.2u.o.1d.6.1k.g.13.4.14.j.1.4.2v.m.1g.1.1n.g.2b.i.2.5.1.5.2r.i.36.6.2.6.2c.v.3.2.2n.h.37.3.5.4.2c.12.2m.h.r.f.3.3.24.1.2e.11.2p.f.q.m.4j.11.2q.a.u.m.4i.j.1.i.2r.8.w.m.4g.j.3.h.2r.8.v.n.4g.12.2u.3.y.m.4h.11.3w.l.4h.11.3y.i.4j.j.1.h.41.d.4l.i.2.9.2.5.43.b.4m.i.3.6.7.1.44.a.4n.j.4k.9.4n.j.4l.9.4m.j.4m.8.4n.g.4q.6.4n.f.4t.5.4n.c.4z.1.4q.9.9t.4.1kd"},
+"archipelago":{name:"Archipelago",desc:"island chains",w:360,h:200,rle:"5ld.2.9y.3.4o.2.57.3.4n.4.1.2.v.3.22.3.20.3.4m.9.t.5.21.3.1z.4.4m.a.t.4.22.2.1y.5.4n.a.t.3.41.6.4n.b.t.1.41.7.21.1.2n.a.4s.8.21.9.2h.a.4.4.4i.9.20.a.2h.j.4h.8.21.a.2i.j.x.2.4.2.2.3.37.7.22.9.2j.j.v.4.1.a.2.2.32.7.22.8.2l.k.t.k.4.2.2w.6.22.8.2m.m.9.4.e.k.3.3.2w.5.24.5.b.3.2a.2.2.k.5.7.4.1.8.m.2.1.2x.4.2k.5.5.2.26.l.3.8.2.2.8.m.30.3.2n.b.26.l.2.b.9.m.30.2.2r.8.27.x.8.n.2z.3.2u.5.27.y.2.r.30.2.2w.4.27.y.1.s.5z.4.25.y.1.t.60.3.25.1s.60.4.24.1c.2.e.61.3.23.1c.5.2.3.6.63.2.24.1b.b.4.64.2.24.1a.6k.1.26.1.2.16.g.1.62.2.2h.z.c.7.5z.3.2i.x.c.7.5y.4.2k.p.2.4.d.4.60.5.2l.m.4.3.d.3.5c.2.n.6.2m.k.4.3.c.3.5d.3.j.a.2m.j.4.3.c.2.5f.2.j.d.2l.9.4.5.4.2.c.2.5f.2.l.b.2z.4.i.3.5d.4.k.a.3n.2.5d.4.j.b.3n.2.2.3.58.5.g.d.3n.7.59.5.f.d.3n.7.5a.5.d.c.3p.7.5a.5.d.b.3q.7.5b.5.a.c.3s.2.5h.3.a.9.9f.3.9.8.9h.2.9.8.9h.2.9.7.8b.2.1i.4.8c.2.27.1.2.2.3.3.7f.5.24.h.6w.7.2.a.23.i.6u.k.23.k.60.3.o.m.23.k.60.4.n.m.23.l.5z.5.m.n.21.l.60.6.l.n.22.k.60.7.k.o.21.k.61.7.k.n.20.m.60.9.2.3.d.n.9.4.1n.m.61.e.b.p.4.1.2.5.1m.o.61.e.9.12.1m.p.61.e.5.11.2.1.1t.k.62.1i.1w.k.63.1i.1u.k.65.1i.1u.j.66.1h.1u.i.1b.9.4p.1g.16.1.m.i.19.c.2.2.4n.1e.9.1.v.1.m.i.11.o.4p.1d.7.6.r.2.l.j.y.r.4p.1d.6.7.r.1.m.j.x.s.4q.1.2.19.6.6.1e.k.v.t.4t.e.2.u.6.6.1d.l.t.v.9.2.4h.8.9.u.4.8.1c.l.p.10.7.4.4g.4.d.16.1d.k.p.11.3.6.7.2.47.4.f.15.1g.g.q.19.8.2.45.4.j.13.1h.4.5.6.q.19.4f.3.n.z.1t.4.q.1h.g.1.3x.3.h.o.1.9.1u.4.o.1o.8.4.6.2.3n.5.h.2.1.u.1v.2.p.1o.7.6.4.3.3o.4.k.u.2l.1q.6.7.1.5.3o.5.9.2.8.u.2k.1u.2.d.3o.7.6.5.7.t.2l.1u.2.c.3o.k.1.3.2.t.2l.1u.2.c.3o.1k.2l.1f.3.b.1.h.3j.1k.2m.1e.5.s.3j.1l.2o.19.7.q.3k.a.2.1a.2o.18.6.j.3s.b.3.18.2q.18.1.k.3u.b.4.5.3.y.2t.v.3.t.3u.b.7.1.5.3.5.p.2u.u.5.d.4.b.3t.c.d.3.6.2.2.j.2w.t.c.1.2.3.e.1.3t.c.b.5.6.1.4.g.2y.n.2.3.h.2.48.d.8.8.b.e.2d.2.k.m.4.1.4r.e.7.b.9.a.2g.3.k.f.2.5.5.1.4r.e.5.c.9.a.2h.1.l.e.3.4.6.2.4q.h.2.d.8.d.1p.6.16.d.4.3.7.1.4p.x.8.g.1l.a.13.c.55.1.2.u.8.h.1k.b.2.2.y.c.59.t.8.i.1i.j.v.b.5f.p.7.j.2.2.1d.k.t.b.5h.s.3.o.11.1.a.l.s.b.5h.t.2.o.y.6.6.o.s.9.58.3.6.4.1.p.2.o.v.a.5.p.r.8.58.5.6.1.4.o.3.n.9.1.l.9.7.q.o.9.58.5.b.o.4.m.8.6.g.a.8.r.m.8.26.3.31.5.b.n.5.g.1.4.7.b.b.c.2.x.l.8.25.1.1.2.31.4.b.p.5.e.a.e.8.1f.k.7.24.4.34.1.c.r.4.d.c.d.8.1g.k.6.24.3.3c.x.4.c.e.5.1.6.7.1h.k.6.25.1.3c.z.3.b.h.2.4.4.6.1i.k.6.5i.17.2.4.h.3.5.3.4.1j.l.5.5i.17.3.3.h.3.6.3.2.1l.l.4.5h.12.3.2.4.4.h.5.4.1o.o.1.5a.1.6.12.4.2.5.3.h.5.5.1n.66.12.c.3.f.7.5.1m.65.12.f.1.f.8.5.1l.65.12.u.b.4.1j.66.13.r.1y.6b.5.2.v.g.2.2.1.3.1y.6c.5.3.u.h.23.23.3.48.5.3.t.j.21.24.4.47.2.6.s.k.r.3.18.23.5.4d.t.l.q.4.17.26.2.4c.u.l.q.5.16.6j.w.n.n.6.i.2.l.2a.2.47.w.p.l.a.c.5.k.2a.2.47.w.q.l.c.3.c.k.29.3.47.w.q.k.r.o.24.4.47.w.q.l.r.5.2.h.23.5.45.x.r.k.z.h.21.6.44.z.q.k.z.h.22.5.4.4.3w.y.u.e.12.l.3.2.1t.6.1.7.3v.y.v.b.14.s.1r.g.3t.y.w.9.14.u.1r.f.3t.v.z.9.14.v.1r.e.3t.t.12.9.12.w.1p.g.3t.s.13.9.12.x.6.2.1c.m.3r.l.1a.9.12.10.3.2.1d.n.3o.l.1b.8.14.10.2.2.1d.o.3m.k.1d.8.14.10.1i.n.3p.7.2.5.1k.4.14.10.1i.q.3n.5.1s.4.13.7.4.o.1.1.1h.s.3p.1.1v.1.14.6.9.n.1h.v.2y.2.3m.6.9.n.1h.w.5.2.2p.3.3p.1.b.n.1g.16.2n.2.15.2.2.3.2r.m.1g.16.3t.9.2q.m.1g.16.3t.9.2r.m.1g.15.3t.a.2q.l.1i.15.2j.2.17.a.2q.k.1l.13.2j.2.18.3.1.5.2q.k.1m.16.2e.3.18.2.3.2.2t.i.1n.16.2c.6.48.g.1p.14.2c.7.3j.3.n.e.1q.14.2a.9.3e.9.n.1.5.4.1.1.1s.j.2.h.2a.9.3e.b.2r.8.2.8.2.g.2b.5.2.2.3d.d.2q.7.4.7.3.e.2c.4.3h.e.2r.5.5.6.5.c.2c.4.3h.e.2s.5.5.6.5.b.2d.3.39.5.3.f.2s.4.h.a.2d.3.39.5.4.e.2t.3.j.8.2c.5.39.3.6.d.2v.3.j.7.2d.4.39.3.6.d.2v.3.j.6.2f.1.3b.3.6.3.6.4.2v.3.j.4.5u.1.g.3.2x.2.j.3.6b.3.9y.2.40x"},
+"lakes":{name:"Lakes",desc:"one land, many waters",w:360,h:200,rle:"wg.5.9n.5.2.7.3j.3.1.2.3.1.5t.h.30.3.d.m.5g.m.2j.2.b.3.e.3.1.j.4z.3.c.n.2g.7.8.3.e.3.2.j.4w.9.2.s.2g.9.8.2.e.2.4.i.4v.14.2g.d.r.h.4m.4.3.1e.28.j.l.g.4m.1n.4.2.2.b.1o.k.4.1.g.e.p.5.3s.p.1.z.2.h.1n.u.c.d.k.a.3r.2a.1l.w.b.e.i.b.3q.1v.2.e.1j.z.b.d.e.f.2r.2.w.u.3.z.2.f.1.3.1b.13.a.e.a.h.2r.3.t.y.1.10.2.m.19.14.3.k.7.j.1i.2.14.6.s.2p.19.1q.7.j.1i.2.13.7.l.3.2.2u.16.1q.7.8.2.9.1c.2.4.3.12.7.k.32.14.1q.7.7.4.4.1f.4.3.4.11.8.i.33.14.1q.6.8.1m.6.2.5.10.9.7.3.6.35.13.1q.5.8.1m.e.11.b.3.5.3.38.11.1s.4.8.5.2.18.l.12.3u.11.1r.3.h.15.n.12.1t.2.7.3.1p.11.2c.q.2.9.r.11.1s.4.6.3.1p.11.o.1.1t.j.4.7.t.10.1t.3.1z.11.m.3.1s.j.5.3.w.11.1t.2.20.z.n.4.1r.k.5.1.y.13.3t.y.o.3.1j.1.7.k.15.13.3u.9.1.n.o.2.1i.3.7.j.16.12.3v.1.1.5.3.n.27.3.7.j.16.12.46.m.28.3.5.l.16.10.46.o.28.2.5.l.16.z.47.p.26.t.16.y.48.o.27.t.16.y.47.p.9.2.1w.r.18.y.47.p.8.5.1r.t.1a.x.47.p.7.7.1p.u.1b.x.46.14.1m.w.1d.w.44.15.1l.x.1e.v.43.16.1k.y.1g.t.43.16.1k.y.1h.s.42.17.1k.z.1h.r.42.17.1k.z.1a.1.8.p.45.14.1j.10.19.3.9.n.46.13.1i.14.16.2.b.m.46.14.1h.15.1i.l.46.15.1g.17.1i.k.45.16.1e.19.1i.k.45.16.1d.1b.1h.k.45.16.1c.1c.1g.l.45.16.1c.1d.1.1.1d.l.2z.3.13.16.1d.1f.1b.m.2x.6.13.15.1d.1g.19.o.2w.7.13.14.1c.1i.17.p.12.2.1s.8.12.15.1b.1j.15.r.10.4.1q.9.12.15.1b.1k.11.u.10.4.1q.b.11.14.1c.1k.m.2.b.w.y.6.1o.d.10.15.g.4.r.1k.l.3.b.x.x.6.1o.e.z.16.e.8.k.2.2.s.3.p.l.4.9.10.v.6.1n.g.y.16.c.b.j.v.5.1.3.n.e.9.5.14.u.7.1m.g.y.17.8.g.i.t.a.o.c.b.2.17.t.7.1m.g.y.18.6.9.3.6.i.r.c.4.8.e.8.1l.u.6.1m.g.y.19.4.9.5.6.i.o.e.4.8.3.2.a.7.1m.t.7.1k.h.4.1.t.2.2.15.4.7.7.9.e.p.f.2.8.4.2.b.5.1n.t.8.1j.h.3.3.x.14.3.6.9.a.d.p.o.i.4.1n.v.8.1j.n.x.13.3.4.d.9.c.p.o.29.11.1.1k.o.w.14.2.3.f.9.c.n.p.29.2m.o.w.19.i.6.c.o.m.2b.2m.3.2.i.v.1d.h.6.c.n.l.2c.2m.2.4.h.v.1e.h.5.b.p.7.2.a.2d.2v.5.1.7.x.1d.j.3.a.s.4.6.6.2f.31.5.10.1a.x.13.5.2f.31.5.12.18.v.16.1.2i.30.6.13.17.u.3t.2x.6.14.18.s.3u.2x.4.15.19.r.3t.2z.3.15.19.s.3r.48.1a.r.3r.47.18.1.3.r.1i.1.28.32.2.5.4.u.16.4.2.q.1g.3.28.32.c.u.15.w.1h.1.2a.31.c.v.14.w.t.4.2w.9.2.8.2.2f.d.u.14.w.r.6.2y.g.4.2d.e.s.11.1.4.w.q.7.30.d.6.2c.e.r.10.3.3.x.q.7.31.a.9.2b.e.r.z.5.2.v.r.8.32.5.e.29.f.r.z.11.r.c.2e.2.j.4.e.h.2.1.2.1.3.1j.g.r.10.z.q.e.2e.2.6.3.9.6.1.3.a.f.c.1g.h.s.z.z.p.g.2h.7.5.e.b.e.f.1c.h.u.x.12.m.i.4.2.2a.7.3.g.b.d.h.1a.h.v.w.13.l.k.2.2.2b.7.2.i.8.d.j.1a.e.y.v.14.j.p.2e.5.2.l.3.f.g.1d.c.10.v.14.i.p.2g.5.1.14.d.1f.7.16.4.2.c.1.6.3.1.16.g.p.2g.1c.c.1g.5.19.1.4.8.5.5.1b.e.n.2j.3.5.16.9.31.5.8.9.17.f.k.2k.3.6.12.2.2.8.32.4.7.c.14.h.j.2l.1.7.12.3.2.8.33.2.7.c.13.i.k.2t.11.4.1.8.34.l.12.i.m.2s.z.e.34.m.y.e.2.4.n.2s.z.c.37.l.x.k.n.2t.z.5.4.2.37.l.x.k.r.2p.11.1.3g.k.w.l.t.2m.4l.h.w.n.t.2m.4m.f.w.o.s.2m.4p.b.o.2.7.p.s.e.3.24.4r.8.m.7.6.q.r.e.3.24.5k.9.3.s.r.d.4.24.1n.1.3v.16.r.c.4.24.1m.2.3v.17.q.b.9.21.1k.2.3w.17.n.d.b.20.1k.2.2v.1.10.17.m.f.b.1y.4h.b.r.18.k.h.b.1w.4h.d.q.18.k.h.b.1w.4a.5.1.e.q.18.k.h.b.1x.48.k.6.5.f.1a.i.i.b.1x.48.l.5.6.e.1a.i.i.b.1x.48.l.4.8.d.1a.i.i.b.1x.1m.4.2j.j.3.d.a.19.8.1.a.i.a.1y.1l.5.2j.i.3.g.7.1a.7.3.9.h.b.1y.1l.4.2k.g.5.a.2.5.3.1d.7.3.9.g.d.1w.1l.4.2m.a.9.a.3.6.1.1d.9.2.a.e.e.1w.1k.6.2m.7.b.7.1.2.3.h.2.10.a.2.a.b.i.1v.1e.1.3.8.2m.6.b.v.2.10.a.2.a.a.j.1v.1d.d.2m.7.a.w.1.10.a.2.a.a.j.1v.1c.e.2r.3.9.1x.n.9.j.1v.1b.g.31.1y.n.9.k.1u.18.j.31.1x.n.9.e.2.4.1w.18.j.30.1w.o.8.e.5.2.8.2.5.4.1d.18.j.30.1v.p.8.d.6.5.4.c.1f.14.l.g.4.2g.1v.i.2.5.a.9.8.5.3.e.1f.13.2.2.h.f.6.8.8.1z.1w.h.1.6.a.8.a.3.4.e.1g.16.i.e.9.5.8.1z.1w.n.b.8.h.d.1h.17.h.d.b.9.3.1z.1w.n.c.5.j.c.1h.19.g.e.b.2a.9.2.c.3.16.n.c.5.k.9.1j.1a.g.e.9.2c.4.8.9.4.16.n.c.6.k.7.1j.1e.e.d.8.2e.2.e.4.4.16.n.b.7.m.6.1.2.1e.12.3.b.e.c.8.2v.2.5.16.o.9.8.o.8.1c.12.5.b.d.c.8.32.q.1.g.g.3.4.9.9.p.6.17.2.2.13.5.c.d.b.9.32.o.3.f.g.3.5.8.9.q.5.17.17.4.d.e.3.1.7.8.33.n.3.f.o.8.9.s.1.18.18.3.e.j.6.8.33.m.5.e.p.7.a.20.19.1.e.k.6.9.33.k.6.g.n.9.9.e.2.1j.1n.l.7.8.39.e.7.h.l.9.9.e.8.1d.1j.p.9.5.3b.d.8.h.l.9.7.h.8.1a.1k.p.a.2.3e.c.9.h.l.8.5.k.8.19.1l.o.3q.c.a.g.n.7.5.j.9.18.1l.o.3r.b.b.g.m.a.2.k.8.17.1l.p.2c.2.1g.8.c.f.n.v.6.19.1l.o.2b.5.1f.7.e.e.o.u.6.19.1m.n.2a.d.19.6.f.e.o.t.6.19.1n.4.1.h.2b.d.18.5.l.a.o.s.6.19.1t.g.5.1.27.c.17.5.l.a.o.s.6.1a.1t.g.3.3.27.c.16.5.m.a.1.4.h.q.9.1b.1t.f.3.4.25.d.16.5.l.i.f.q.8.1d.c.1.1g.e.3.4.24.g.13.5.m.l.c.4.2.l.7.1d.b.3.1g.d.3.4.24.m.x.4.n.n.9.5.3.n.4.1e.9.5.1g.b.3.5.25.n.1.2.s.4.o.q.1.2.1.6.4.o.2.1e.8.6.1h.a.2.7.26.p.r.5.n.12.2.p.1.1e.8.6.1i.i.27.q.p.5.n.38.9.5.1j.h.27.q.p.5.n.1o.1.2.2.1f.8.7.1i.h.27.l.4.2.m.8.m.1k.9.1f.8.9.1g.h.28.k.5.2.k.9.n.1i.a.1f.7.b.1e.i.1s.2.8.1.1.n.6.2.3.1.h.4.2.2.n.12.2.a.e.1f.6.d.1d.6.2.a.1q.4.7.q.b.1.i.3.s.t.2.4.t.1e.6.d.1d.2.9.7.1p.4.9.o.w.1.t.t.z.1e.6.d.1o.8.1o.4.c.l.1q.s.10.1e.5.d.1q.6.1p.4.d.k.1q.r.z.1z.1o.5.1q.4.i.g.1p.s.y.21.1n.5.1q.4.l.e.1p.r.x.24.1l.5.1p.4.n.c.1s.o.x.26.1b.4.6.5.y.1.o.5.o.5.3.2.1u.n.x.26.1a.5.6.5.x.3.n.5.p.3.20.m.x.26.1b.4.7.2.y.8.l.4.23.4.k.n.w.28.2k.a.k.4.1q.6.7.7.4.2.5.1.3.p.v.29.2k.b.j.4.1q.7.7.2.3.2.4.2.4.t.u.2a.2l.a.8.2.9.4.1k.e.6.3.8.3.2.u.t.2b.2l.a.7.4.8.6.1i.f.5.4.7.z.s.2g.2h.a.5.7.5.8.1h.2.2.d.4.5.6.10.r.2h.2h.b.1.9.4.9.1e.5.3.d.1.8.5.10.r.2j.2f.l.4.9.1d.5.5.n.4.z.q.2l.2f.l.3.9.1d.3.8.n.4.x.e.5.8.2m.2e.x.1c.2.a.o.3.w.e.7.7.2n.15.5.13.y.1o.1h.j.7.6.2o.15.5.13.y.1p.1g.j.7.3.2s.17.1.13.z.1q.1i.f.33.2b.z.1r.1l.9.39.26.z.x.4.2.5.k.1n.6.3g.1z.10.3.3.p.e.k.1n.4.3p.1q.12.2.5.l.i.i.5g.1q.1b.h.m.g.5h.y.1.o.2i.d.5j.u.6.j.2o.2.3.1.5o.6.e.5.b.h.9j.b.9p.4.3.3.10n"},
+};
+
+// Tiny MQTT 3.1.1 over WebSocket client (QoS 0). Used as the room relay.
+const BROKERS = [
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt',
+  'wss://test.mosquitto.org:8081/mqtt'
+];
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+function rl(n){ const o=[]; do { let d=n%128; n=Math.floor(n/128); if(n>0) d|=128; o.push(d); } while(n>0); return o; }
+function str(s){ const b=enc.encode(s); const o=[b.length>>8, b.length&255]; return o.concat(Array.from(b)); }
+
+class Mqtt {
+  constructor(){
+    this.ws=null; this.buf=new Uint8Array(0); this.subs=new Set();
+    this.onmsg=null; this.onopen=null; this.onclose=null;
+    this.pid=1; this.connected=false; this.brokerIdx=0; this.tries=0;
+    this.clientId='ard_'+Math.random().toString(36).slice(2,10);
+    this.lastRx=Date.now();
+  }
+  get broker(){ return BROKERS[this.brokerIdx % BROKERS.length]; }
+  connect(){
+    return new Promise((resolve, reject)=>{
+      let settled=false;
+      const url = this.broker;
+      let ws;
+      try { ws = new WebSocket(url, 'mqtt'); } catch(e){ return reject(e); }
+      ws.binaryType='arraybuffer';
+      const to = setTimeout(()=>{ if(!settled){ settled=true; try{ws.close();}catch(e){} reject(new Error('timeout '+url)); } }, 9000);
+      ws.onopen = ()=>{
+        this.ws = ws;
+        const payload = [0,4,77,81,84,84, 4, 0x02, 0, 60].concat(str(this.clientId));
+        this.send(new Uint8Array([0x10].concat(rl(payload.length)).concat(payload)));
+      };
+      ws.onmessage = (ev)=>{
+        const data = new Uint8Array(ev.data);
+        this.feed(data, ()=>{
+          if(!settled){ settled=true; clearTimeout(to); this.connected=true; this.onopen && this.onopen(url); resolve(url); }
+        });
+      };
+      ws.onerror = ()=>{ if(!settled){ settled=true; clearTimeout(to); reject(new Error('error '+url)); } };
+      ws.onclose = ()=>{
+        this.connected=false;
+        if(!settled){ settled=true; clearTimeout(to); reject(new Error('closed '+url)); }
+        else if(this.ws===ws){ this.onclose && this.onclose(); }
+      };
+    });
+  }
+  send(bytes){ if(this.ws && this.ws.readyState===1) this.ws.send(new Uint8Array(bytes)); }
+  feed(data, onConnack){
+    const merged = new Uint8Array(this.buf.length + data.length);
+    merged.set(this.buf); merged.set(data, this.buf.length);
+    this.buf = merged;
+    let off = 0;
+    while(off < this.buf.length){
+      const start = off;
+      const b0 = this.buf[off++];
+      let mult=1, len=0, d;
+      do {
+        if(off >= this.buf.length){ this.buf = this.buf.slice(start); return; }
+        d = this.buf[off++]; len += (d & 127) * mult; mult *= 128;
+      } while(d & 128);
+      if(off + len > this.buf.length){ this.buf = this.buf.slice(start); return; }
+      const type = b0 >> 4;
+      const body = this.buf.subarray(off, off+len);
+      off += len;
+      if(type === 2){ onConnack && onConnack(); }
+      else if(type === 3){
+        const tl = (body[0]<<8) | body[1];
+        const topic = dec.decode(body.subarray(2, 2+tl));
+        const qos = (b0 >> 1) & 3;
+        const pstart = 2 + tl + (qos > 0 ? 2 : 0);
+        const msg = dec.decode(body.subarray(pstart));
+        this.lastRx = Date.now();
+        this.onmsg && this.onmsg(topic, msg);
+      }
+    }
+    this.buf = new Uint8Array(0);
+  }
+  subscribe(topic){
+    this.subs.add(topic);
+    const p = [ (this.pid>>8)&255, this.pid&255 ].concat(str(topic)).concat([0]);
+    this.pid = (this.pid % 65535) + 1;
+    this.send(new Uint8Array([0x82].concat(rl(p.length)).concat(p)));
+  }
+  publish(topic, text){
+    const p = str(topic).concat(Array.from(enc.encode(text)));
+    this.send(new Uint8Array([0x30].concat(rl(p.length)).concat(p)));
+  }
+  ping(){ this.send(new Uint8Array([0xC0, 0x00])); }
+  close(){ this.connected=false; try{ this.ws && this.ws.close(); }catch(e){} }
+}
+
+// Reconnect wrapper: keeps the room alive through drops.
+class Room {
+  constructor(code, onmsg, onstatus){
+    this.code = code;
+    this.topic = 'ard/v2/' + code;
+    this.onmsg = onmsg;
+    this.onstatus = onstatus || function(){};
+    this.mq = new Mqtt();
+    this.queue = [];
+    this.dead = false;
+    this.hb = null;
+  }
+  async open(){
+    for(let attempt=0; attempt<BROKERS.length*2; attempt++){
+      try{
+        this.onstatus('connecting');
+        await this.mq.connect();
+        this.mq.onmsg = (t,m)=>{ if(t===this.topic) this.onmsg(m); };
+        this.mq.onclose = ()=>{ if(!this.dead){ this.onstatus('reconnecting'); this.retry(); } };
+        this.mq.subscribe(this.topic);
+        this.onstatus('online');
+        for(const m of this.queue.splice(0)) this.mq.publish(this.topic, m);
+        clearInterval(this.hb);
+        this.hb = setInterval(()=>{ if(this.mq.connected) this.mq.ping(); }, 25000);
+        return true;
+      }catch(e){
+        this.mq.brokerIdx++;
+        await new Promise(r=>setTimeout(r, 400));
+      }
+    }
+    this.onstatus('offline');
+    return false;
+  }
+  async retry(){
+    this.mq = new Mqtt();
+    this.mq.brokerIdx++;
+    await new Promise(r=>setTimeout(r, 1200));
+    if(!this.dead) await this.open();
+  }
+  send(obj){
+    if(this.uid) obj.from = this.uid;
+    const s = JSON.stringify(obj);
+    if(this.mq.connected) this.mq.publish(this.topic, s);
+    else if(this.queue.length < 200) this.queue.push(s);
+  }
+  close(){ this.dead = true; clearInterval(this.hb); this.mq.close(); }
+}
+
+// Game simulation. The host runs this; clients only receive state.
+const K = {
+  GROWTH_BASE: 8.0,
+  GROWTH_PER_CELL: 0.10,
+  NEUTRAL_COST: 2.5,
+  RATE: 0.12,
+  DEF_FACTOR: 1.6,
+  START_TROOPS: 100,
+  BLOB: 3,
+  BOAT_SPEED: 42,
+  WIN_SHARE: 0.62,
+  MIN_COMMIT: 8
+};
+
+const COLORS = ['#e6484d','#4d8ae6','#f0b429','#57c25a','#c05ae0','#28c2c2','#f07f2b','#e05aa8','#8f9dff','#b7d94a'];
+const BOT_NAMES = ['نمر','صقر','ذئب','ثعلب','أسد','فهد','عقاب','تنين','نور','ظل'];
+
+function decodeMap(def){
+  const runs = def.rle.split('.');
+  const out = new Uint8Array(def.w * def.h);
+  let cur = 0, p = 0;
+  for(let i=0;i<runs.length;i++){
+    const n = parseInt(runs[i], 36);
+    if(cur) out.fill(1, p, p+n);
+    p += n; cur = 1 - cur;
+  }
+  return out;
+}
+
+function encodeCells(cells){
+  const parts = [];
+  let cur = cells[0], n = 0;
+  for(let i=0;i<cells.length;i++){
+    if(cells[i] === cur) n++;
+    else { parts.push(cur.toString(36)+':'+n.toString(36)); cur = cells[i]; n = 1; }
+  }
+  parts.push(cur.toString(36)+':'+n.toString(36));
+  return parts.join(';');
+}
+function decodeCells(s, len){
+  const out = new Uint8Array(len);
+  let p = 0;
+  for(const part of s.split(';')){
+    const [v,c] = part.split(':');
+    const n = parseInt(c, 36);
+    out.fill(parseInt(v,36), p, p+n);
+    p += n;
+  }
+  return out;
+}
+
+function makePlayers(defs){
+  return defs.map((d,i)=>({
+    i, name: d.name, color: COLORS[i % COLORS.length],
+    troops: K.START_TROOPS, land: 0, alive: true,
+    owner: !!d.owner, bot: !!d.bot, uid: d.uid || null
+  }));
+}
+
+function newGame(mapId, defs){
+  const def = MAPS[mapId];
+  const W = def.w, H = def.h;
+  const mask = decodeMap(def);
+  const cells = new Uint8Array(W*H);
+  for(let i=0;i<cells.length;i++) cells[i] = mask[i] ? 1 : 0;
+  const S = {
+    map: mapId, W, H, cells,
+    players: makePlayers(defs),
+    attacks: [], boats: [],
+    over: false, winner: -1, tick: 0,
+    dirty: new Map(), landTotal: 0, neutral: 0
+  };
+  for(let i=0;i<cells.length;i++) if(cells[i]) S.landTotal++;
+  S.neutral = S.landTotal;
+  // spawn blobs, spread out
+  const landIdx = [];
+  for(let i=0;i<cells.length;i++) if(cells[i]) landIdx.push(i);
+  const pts = [];
+  const minD = Math.sqrt(W*H/Math.max(2,S.players.length)) * 0.55;
+  let guard = 0;
+  while(pts.length < S.players.length && guard++ < 4000){
+    const idx = landIdx[(Math.random()*landIdx.length)|0];
+    const x = idx % W, y = (idx / W)|0;
+    let ok = true;
+    for(const p of pts){
+      const dx = (p % W) - x, dy = ((p / W)|0) - y;
+      if(Math.sqrt(dx*dx+dy*dy) < minD){ ok = false; break; }
+    }
+    if(ok) pts.push(idx);
+  }
+  while(pts.length < S.players.length) pts.push(landIdx[(Math.random()*landIdx.length)|0]);
+  for(let i=0;i<S.players.length;i++) paint(S, i, pts[i], K.BLOB, true);
+  S.players.forEach(p=>{ p.troops = K.START_TROOPS; });
+  return S;
+}
+
+function paint(S, pi, idx, r, skipCount){
+  const W = S.W, H = S.H, x0 = idx % W, y0 = (idx / W)|0;
+  const val = pi + 2;
+  for(let dy=-r; dy<=r; dy++){
+    for(let dx=-r; dx<=r; dx++){
+      if(dx*dx+dy*dy > r*r) continue;
+      const x = x0+dx, y = y0+dy;
+      if(x<0||y<0||x>=W||y>=H) continue;
+      const i = y*W+x;
+      const old = S.cells[i];
+      if(old === val) continue;
+      S.cells[i] = val;
+      if(old === 0) S.landTotal++;
+      else if(old === 1) S.neutral--;
+      else { const op = S.players[old-2]; if(op){ op.land--; if(op.land<=0 && !skipCount) kill(S, op); } }
+      if(!skipCount) S.players[pi].land++;
+      else S.players[pi].land++;
+      S.dirty.set(i, val);
+    }
+  }
+}
+
+function kill(S, p){ p.alive = false; p.land = 0; p.troops = 0; }
+
+function neighbors(S, idx, out){
+  const W = S.W, H = S.H, x = idx % W, y = (idx / W)|0;
+  out.length = 0;
+  if(x>0) out.push(idx-1);
+  if(x<W-1) out.push(idx+1);
+  if(y>0) out.push(idx-W);
+  if(y<H-1) out.push(idx+W);
+  return out;
+}
+
+function frontOf(S, pi, tgt, seed){
+  const all = [];
+  const cells = S.cells, mine = pi+2, W = S.W;
+  const nb = [];
+  for(let i=0;i<cells.length;i++){
+    if(cells[i] !== mine) continue;
+    neighbors(S, i, nb);
+    for(const n of nb) if(cells[n] === tgt) all.push(n);
+  }
+  if(seed >= 0 && all.length){
+    const sx = seed % W, sy = (seed / W)|0, R = 14;
+    const near = all.filter(c=>{
+      const x = c % W, y = (c / W)|0;
+      return (x-sx)*(x-sx) + (y-sy)*(y-sy) <= R*R;
+    });
+    if(near.length) return new Set(near);
+  }
+  return new Set(all);
+}
+
+function startAttack(S, pi, idx, pct){
+  const p = S.players[pi];
+  if(!p || !p.alive || S.over) return false;
+  const tgt = S.cells[idx];
+  if(tgt === 0 || tgt === pi+2) return false;
+  const nb = [];
+  neighbors(S, idx, nb);
+  let adj = false;
+  for(const n of nb) if(S.cells[n] === pi+2){ adj = true; break; }
+  if(!adj) return false;
+  const commit = Math.floor(p.troops * Math.max(0.05, Math.min(1, pct)) );
+  if(commit < K.MIN_COMMIT) return false;
+  p.troops -= commit;
+  let atk = S.attacks.find(a=>a.a===pi && a.tgt===tgt);
+  if(atk){
+    atk.troops += commit;
+    for(const c of frontOf(S, pi, tgt, idx)) atk.front.add(c);
+  }
+  else {
+    atk = { a: pi, tgt, troops: commit, front: frontOf(S, pi, tgt, idx) };
+    S.attacks.push(atk);
+  }
+  if(!atk.front.size) atk.front.add(idx);
+  return true;
+}
+
+function launchBoat(S, pi, idx, troops){
+  const p = S.players[pi];
+  if(!p || !p.alive || S.over) return false;
+  const n = Math.floor(troops);
+  if(n < 5 || n > p.troops) return false;
+  // nearest own coastal cell
+  const W = S.W, H = S.H, tx = idx % W, ty = (idx / W)|0;
+  let best = -1, bd = 1e9;
+  const nb = [];
+  for(let i=0;i<S.cells.length;i++){
+    if(S.cells[i] !== pi+2) continue;
+    const x = i % W, y = (i / W)|0;
+    const d = (x-tx)*(x-tx) + (y-ty)*(y-ty);
+    if(d >= bd) continue;
+    let coast = false;
+    if(x>0 && S.cells[i-1]===0) coast = true;
+    if(x<W-1 && S.cells[i+1]===0) coast = true;
+    if(y>0 && S.cells[i-W]===0) coast = true;
+    if(y<H-1 && S.cells[i+W]===0) coast = true;
+    if(coast){ bd = d; best = i; }
+  }
+  if(best < 0) return false;
+  p.troops -= n;
+  const x0 = best % W, y0 = (best / W)|0;
+  const dist = Math.sqrt(bd);
+  S.boats.push({ a: pi, troops: n, x0, y0, x1: tx, y1: ty, t: 0, dur: Math.max(0.6, dist / K.BOAT_SPEED) });
+  return true;
+}
+
+function landBoat(S, b){
+  const idx = b.y1 * S.W + b.x1;
+  const owner = S.cells[idx];
+  const p = S.players[b.a];
+  if(!p || !p.alive) return;
+  if(owner === 0 || owner === b.a+2){
+    p.troops += b.troops;
+    return;
+  }
+  // beachhead
+  const before = S.cells[idx];
+  S.cells[idx] = b.a+2;
+  S.players[b.a].land++;
+  S.dirty.set(idx, b.a+2);
+  if(before >= 2){ const op = S.players[before-2]; if(op){ op.land--; if(op.land<=0) kill(S, op); } }
+  const front = new Set();
+  const nb = [];
+  neighbors(S, idx, nb);
+  for(const n of nb) if(S.cells[n] === owner) front.add(n);
+  S.attacks.push({ a: b.a, tgt: owner, troops: b.troops, front });
+}
+
+function stepAttacks(S, dt){
+  for(let ai = S.attacks.length-1; ai>=0; ai--){
+    const atk = S.attacks[ai];
+    const p = S.players[atk.a];
+    if(!p || !p.alive || S.over){ S.attacks.splice(ai,1); continue; }
+    const tgtPlayer = atk.tgt >= 2 ? S.players[atk.tgt-2] : null;
+    if(tgtPlayer && !tgtPlayer.alive){ S.attacks.splice(ai,1); continue; }
+    if(atk.troops <= 0 || atk.front.size === 0){ S.attacks.splice(ai,1); continue; }
+    let cost, defDrain = 0;
+    if(atk.tgt === 1){ cost = K.NEUTRAL_COST; }
+    else {
+      const dpc = tgtPlayer.troops / Math.max(1, tgtPlayer.land);
+      cost = Math.max(1.2, dpc * K.DEF_FACTOR);
+      defDrain = dpc;
+    }
+    const byRate = Math.max(1, Math.floor(atk.troops * K.RATE * dt) + 1);
+    const byCost = Math.floor(atk.troops / cost);
+    const k = Math.min(atk.front.size, byRate, byCost);
+    if(k <= 0){ continue; }
+    // Prefer front cells that are already surrounded by our land: the border
+    // grows smooth and connected instead of scattering single cells.
+    const mine = atk.a + 2;
+    const scored = [];
+    const nb2 = [];
+    for(const c of atk.front){
+      let sc = 0;
+      neighbors(S, c, nb2);
+      for(const n of nb2) if(S.cells[n] === mine) sc++;
+      scored.push([c, sc + Math.random() * 0.8]);
+    }
+    scored.sort((a,b)=>b[1]-a[1]);
+    const arr = [];
+    for(let i=0;i<scored.length && i<k;i++) arr.push(scored[i][0]);
+    const nb = [];
+    for(const c of arr){
+      atk.front.delete(c);
+      if(S.cells[c] !== atk.tgt) continue;
+      S.cells[c] = atk.a+2;
+      S.dirty.set(c, atk.a+2);
+      p.land++;
+      if(atk.tgt === 1) S.neutral--;
+      else if(tgtPlayer){
+        tgtPlayer.land--;
+        tgtPlayer.troops = Math.max(0, tgtPlayer.troops - defDrain);
+        if(tgtPlayer.land <= 0){ kill(S, tgtPlayer); }
+      }
+      atk.troops -= cost;
+      neighbors(S, c, nb);
+      for(const n of nb) if(S.cells[n] === atk.tgt) atk.front.add(n);
+      if(atk.troops <= 0) break;
+    }
+    if(atk.troops <= 0 || atk.front.size === 0) S.attacks.splice(ai,1);
+  }
+}
+
+function tick(S, dt){
+  if(S.over) return;
+  S.tick += dt;
+  for(const p of S.players){
+    if(!p.alive) continue;
+    p.troops += (K.GROWTH_BASE + p.land * K.GROWTH_PER_CELL) * dt;
+  }
+  stepAttacks(S, dt);
+  for(let i=S.boats.length-1;i>=0;i--){
+    const b = S.boats[i];
+    b.t += dt;
+    if(b.t >= b.dur){ landBoat(S, b); S.boats.splice(i,1); }
+  }
+  let best = null;
+  for(const p of S.players) if(p.alive && (!best || p.land > best.land)) best = p;
+  if(best && S.landTotal > 0 && best.land / S.landTotal >= K.WIN_SHARE){
+    S.over = true; S.winner = best.i;
+  }
+}
+
+// --- host-side owner tools ---
+function opTakeLand(S, pi, idx, r){
+  paint(S, pi, idx, r, false);
+}
+function opAddTroops(S, pi, n){ S.players[pi].troops += n; }
+function opCutTroops(S, pi, n){ S.players[pi].troops = Math.max(0, S.players[pi].troops - n); }
+
+// --- bots ---
+function botCells(S, p, now){
+  if(!p._cells || now - (p._cellAt||0) > 2000){
+    const list = [];
+    for(let i=0;i<S.cells.length;i++) if(S.cells[i] === p.i+2) list.push(i);
+    p._cells = list; p._cellAt = now; p._cellN = p.land;
+  }
+  return p._cells;
+}
+
+function botThink(S, p, now){
+  if(!p.alive || S.over) return;
+  const W = S.W;
+  const cells = S.cells, mine = p.i+2;
+  const pct = 0.45 + Math.random()*0.35;
+  if(p.troops < 60) return;
+  const own = botCells(S, p, now);
+  if(!own.length) return;
+  if(Math.random() < 0.10){
+    // boat raid on a distant coast
+    for(let tries=0; tries<40; tries++){
+      const idx = (Math.random()*cells.length)|0;
+      if(cells[idx] === 0 || cells[idx] === mine) continue;
+      launchBoat(S, p.i, idx, Math.floor(p.troops * 0.4));
+      return;
+    }
+    return;
+  }
+  const nb = [];
+  for(let tries=0; tries<60; tries++){
+    const idx = own[(Math.random()*own.length)|0];
+    neighbors(S, idx, nb);
+    const hit = nb.find(v=>cells[v] !== 0 && cells[v] !== mine);
+    if(hit !== undefined){ startAttack(S, p.i, hit, pct); return; }
+  }
+}
+
+// Canvas rendering: one pixel per cell on an offscreen canvas, scaled to the screen.
+const WATER = [9, 20, 33];
+const WATER_SHALLOW = [17, 38, 60];
+const NEUTRAL = [122, 130, 142];
+
+function hexRGB(h){
+  return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+}
+
+class View {
+  constructor(canvas){
+    this.cv = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.off = document.createElement('canvas');
+    this.octx = this.off.getContext('2d');
+    this.img = null;
+    this.S = null;
+    this.zoom = 1;
+    this.px = 0; this.py = 0;
+    this.shallow = null;
+    this.labels = [];
+    this.labelAt = 0;
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+  }
+  attach(S){
+    this.S = S;
+    this.off.width = S.W; this.off.height = S.H;
+    this.img = this.octx.createImageData(S.W, S.H);
+    this.shallow = new Uint8Array(S.W*S.H);
+    this.colors(S);
+    for(let i=0;i<S.cells.length;i++){
+      if(S.cells[i] !== 0) continue;
+      const x = i % S.W, y = (i / S.W)|0;
+      if((x>0 && S.cells[i-1]) || (x<S.W-1 && S.cells[i+1]) || (y>0 && S.cells[i-S.W]) || (y<S.H-1 && S.cells[i+S.W])) this.shallow[i] = 1;
+    }
+    this.zoom = 1; this.px = 0; this.py = 0;
+    this.resize();
+    this.repaintAll();
+  }
+  colors(S){
+    // indexed by cell value: 1 = neutral, 2+i = player i
+    this.pal = [null, NEUTRAL].concat(S.players.map(p=>hexRGB(p.color)));
+  }
+  resize(){
+    const dpr = this.dpr;
+    this.cv.width = Math.floor(this.cv.clientWidth * dpr);
+    this.cv.height = Math.floor(this.cv.clientHeight * dpr);
+    this.fit();
+  }
+  fit(){
+    const S = this.S; if(!S) return;
+    const cw = this.cv.width, ch = this.cv.height;
+    const s = Math.min(cw / S.W, ch / S.H);
+    this.base = s;
+    this.ox = (cw - S.W*s) / 2;
+    this.oy = (ch - S.H*s) / 2;
+  }
+  scale(){ return this.base * this.zoom; }
+  screenToWorld(sx, sy){
+    const s = this.scale();
+    return { x: (sx*this.dpr - this.ox - this.px) / s, y: (sy*this.dpr - this.oy - this.py) / s };
+  }
+  cellAt(sx, sy){
+    const w = this.screenToWorld(sx, sy);
+    const x = Math.floor(w.x), y = Math.floor(w.y);
+    const S = this.S;
+    if(!S || x<0 || y<0 || x>=S.W || y>=S.H) return -1;
+    return y*S.W + x;
+  }
+  zoomAt(sx, sy, factor){
+    const before = this.screenToWorld(sx, sy);
+    this.zoom = Math.max(1, Math.min(9, this.zoom * factor));
+    const s = this.scale();
+    this.px = sx*this.dpr - this.ox - before.x * s;
+    this.py = sy*this.dpr - this.oy - before.y * s;
+    this.clampPan();
+  }
+  clampPan(){
+    const S = this.S; if(!S) return;
+    const s = this.scale();
+    const w = S.W*s, h = S.H*s;
+    const cw = this.cv.width, ch = this.cv.height;
+    if(w <= cw) this.px = (cw - w)/2 - this.ox; else this.px = Math.min(0, Math.max(cw - w - this.ox, this.px));
+    if(h <= ch) this.py = (ch - h)/2 - this.oy; else this.py = Math.min(0, Math.max(ch - h - this.oy, this.py));
+  }
+  paintCells(idxs){
+    const S = this.S, d = this.img.data, pal = this.pal;
+    for(const i of idxs){
+      const v = S.cells[i];
+      let c;
+      if(v === 0) c = this.shallow[i] ? WATER_SHALLOW : WATER;
+      else c = pal[v] || NEUTRAL;
+      const o = i*4;
+      d[o] = c[0]; d[o+1] = c[1]; d[o+2] = c[2]; d[o+3] = 255;
+    }
+  }
+  repaintAll(){
+    const n = this.S.cells.length;
+    const all = new Array(n);
+    for(let i=0;i<n;i++) all[i] = i;
+    this.paintCells(all);
+    this.octx.putImageData(this.img, 0, 0);
+  }
+  refreshDirty(){
+    if(!this.S.dirty.size) return;
+    const idxs = Array.from(this.S.dirty.keys());
+    this.paintCells(idxs);
+    this.octx.putImageData(this.img, 0, 0);
+  }
+  computeLabels(){
+    const S = this.S, W = S.W;
+    const acc = S.players.map(()=>[0,0,0]);
+    for(let i=0;i<S.cells.length;i++){
+      const v = S.cells[i];
+      if(v < 2) continue;
+      const a = acc[v-2]; if(!a) continue;
+      a[0] += i % W; a[1] += (i/W)|0; a[2]++;
+    }
+    this.labels = S.players.map((p,i)=>{
+      const a = acc[i];
+      if(!a || a[2] < 6) return null;
+      return { x: a[0]/a[2], y: a[1]/a[2], name: p.name, owner: p.owner, color: p.color, n: a[2] };
+    }).filter(Boolean);
+  }
+  draw(S, me, now){
+    if(!S) return;
+    this.refreshDirty();
+    if(now - this.labelAt > 700){ this.computeLabels(); this.labelAt = now; }
+    const ctx = this.ctx, cw = this.cv.width, ch = this.cv.height;
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.fillStyle = '#050a11';
+    ctx.fillRect(0,0,cw,ch);
+    const s = this.scale();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this.off, 0, 0, S.W, S.H, this.ox + this.px, this.oy + this.py, S.W*s, S.H*s);
+    // boats
+    for(const b of S.boats){
+      const x = (b.x0 + (b.x1-b.x0)*Math.min(1,b.t/b.dur)) * s + this.ox + this.px;
+      const y = (b.y0 + (b.y1-b.y0)*Math.min(1,b.t/b.dur)) * s + this.oy + this.py;
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(3, 3*this.dpr), 0, Math.PI*2);
+      ctx.fillStyle = S.players[b.a].color;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.8)';
+      ctx.lineWidth = 1.2*this.dpr;
+      ctx.stroke();
+    }
+    // labels
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const fs = Math.max(10, Math.min(20, 11 * Math.sqrt(s) * 1.6)) * this.dpr;
+    for(const l of this.labels){
+      const x = l.x * s + this.ox + this.px;
+      const y = l.y * s + this.oy + this.py;
+      ctx.font = '600 ' + fs + 'px system-ui, sans-serif';
+      const label = l.name + (l.owner ? ' ★' : '');
+      ctx.lineWidth = 3*this.dpr;
+      ctx.strokeStyle = 'rgba(0,0,0,.75)';
+      ctx.strokeText(label, x, y);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(label, x, y);
+    }
+  }
+}
+
+// App shell: menu, lobby, room protocol.
+const $ = id => document.getElementById(id);
+const CODE_ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+const app = {
+  mode: 'menu', S: null, view: null, isHost: false, me: -1,
+  room: null, uid: 'u' + Math.random().toString(36).slice(2, 10),
+  mapId: 'world', slots: 6, name: '', code: '',
+  lobby: [], endSent: false, acc: 0, botAcc: 0, sendAcc: 0, lastTs: 0,
+  clickMode: null, hudAt: 0, started: false
+};
+
+function randCode(n){
+  let s = '';
+  const a = new Uint32Array(n);
+  crypto.getRandomValues(a);
+  for(let i=0;i<n;i++) s += CODE_ALPHA[a[i] % CODE_ALPHA.length];
+  return s;
+}
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function msg(el, text){ $(el).textContent = text || ''; }
+
+// ---------- menu ----------
+function buildMenu(){
+  const savedName = localStorage.getItem('ard.name') || '';
+  const savedMap = localStorage.getItem('ard.map') || 'world';
+  if(savedName) $('nameInput').value = savedName;
+  app.mapId = MAPS[savedMap] ? savedMap : 'world';
+
+  const list = $('mapList');
+  list.innerHTML = '';
+  Object.keys(MAPS).forEach(id=>{
+    const def = MAPS[id];
+    const card = document.createElement('div');
+    card.className = 'mapcard' + (id === app.mapId ? ' on' : '');
+    card.dataset.map = id;
+    const cv = document.createElement('canvas');
+    cv.width = def.w; cv.height = def.h;
+    const ctx = cv.getContext('2d');
+    const img = ctx.createImageData(def.w, def.h);
+    const mask = decodeMap(def);
+    for(let i=0;i<mask.length;i++){
+      const o = i*4;
+      if(mask[i]){ img.data[o]=74; img.data[o+1]=120; img.data[o+2]=86; }
+      else { img.data[o]=12; img.data[o+1]=28; img.data[o+2]=44; }
+      img.data[o+3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    const nm = document.createElement('span');
+    nm.textContent = def.name;
+    card.appendChild(cv); card.appendChild(nm);
+    card.onclick = ()=>{
+      app.mapId = id;
+      localStorage.setItem('ard.map', id);
+      list.querySelectorAll('.mapcard').forEach(c=>c.classList.toggle('on', c.dataset.map === id));
+    };
+    list.appendChild(card);
+  });
+
+  const slots = $('slotList');
+  slots.innerHTML = '';
+  for(let n=2;n<=8;n++){
+    const b = document.createElement('div');
+    b.className = 'slot' + (n === app.slots ? ' on' : '');
+    b.textContent = n;
+    b.onclick = ()=>{ app.slots = n; slots.querySelectorAll('.slot').forEach(s=>s.classList.toggle('on', +s.textContent === n)); };
+    slots.appendChild(b);
+  }
+
+  const params = new URLSearchParams(location.search);
+  const c = (params.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
+  if(c) $('codeInput').value = c;
+}
+
+function readName(){
+  const n = ($('nameInput').value || '').trim().slice(0,14);
+  if(!n){ msg('menuMsg', 'اكتب اسمك الأول'); $('nameInput').focus(); return null; }
+  app.name = n;
+  localStorage.setItem('ard.name', n);
+  return n;
+}
+
+// ---------- room protocol ----------
+function onStatus(s){
+  if(s === 'offline'){ toast('الاتصال بالسيرفر قطع، بحاول تاني…'); }
+}
+
+function onMsg(raw){
+  let m;
+  try { m = JSON.parse(raw); } catch(e){ return; }
+  if(!m || m.from === app.uid) return;
+  switch(m.t){
+    case 'hello':
+      if(app.mode === 'menu') { /* room exists, nothing to do */ }
+      break;
+    case 'join': return hostOnJoin(m);
+    case 'welcome':
+      if(m.to !== app.uid) return;
+      app.isHost = false; app.me = m.you; app.mapId = m.map; app.slots = m.slots;
+      app.lobby = m.players; app.code = m.code; app.started = !!m.started;
+      showLobby(); break;
+    case 'players':
+      app.lobby = m.players; renderLobby(); break;
+    case 'start':
+      if(m.to !== app.uid) return;
+      enterGame(m.full, m.you); break;
+    case 'full':
+      if(m.to !== app.uid || !app.S) return;
+      app.S = hydrate(m.full); app.view.attach(app.S); break;
+    case 'd':
+      if(app.isHost || !app.S) return;
+      applyDelta(app.S, m); break;
+    case 'atk':
+      if(app.isHost && app.S) hostOnAttack(m); break;
+    case 'boat':
+      if(app.isHost && app.S) hostOnBoat(m); break;
+    case 'reset':
+      if(app.isHost) break;
+      app.S = null; app.started = false; app.endSent = false;
+      $('hud').classList.add('hidden'); $('banner').classList.add('hidden');
+      showLobby(); break;
+    case 'gone':
+      app.lobby = app.lobby.filter(p=>p.uid !== m.uid);
+      renderLobby(); break;
+  }
+}
+
+function hostOnJoin(m){
+  if(!app.isHost || app.started) return;
+  if(app.lobby.length >= app.slots){
+    app.room.send({t:'welcome', to:m.uid, full:true});
+    return;
+  }
+  if(!app.lobby.find(p=>p.uid === m.uid)){
+    app.lobby.push({uid: m.uid, name: (m.name||'لاعب').slice(0,14), owner: false});
+  }
+  app.room.send({t:'welcome', to: m.uid, you: app.lobby.length-1, map: app.mapId, slots: app.slots,
+                 players: app.lobby, code: app.code, started: false});
+  app.room.send({t:'players', players: app.lobby});
+  renderLobby();
+}
+
+function hostBroadcastPlayers(){ if(app.isHost && app.room) app.room.send({t:'players', players: app.lobby}); }
+
+async function createRoom(){
+  const n = readName(); if(!n) return;
+  $('createBtn').disabled = true; msg('menuMsg', 'بعمل الغرفة…');
+  app.code = randCode(4);
+  app.isHost = true;
+  app.room = new Room(app.code, onMsg, onStatus);
+  app.room.uid = app.uid;
+  const ok = await app.room.open();
+  $('createBtn').disabled = false;
+  if(!ok){ msg('menuMsg', 'مش قادر أوصل بالسيرفر. جرب تاني.'); return; }
+  msg('menuMsg', '');
+  app.lobby = [{uid: app.uid, name: n, owner: true}];
+  app.started = false;
+  showLobby();
+  const beat = ()=>{ if(app.isHost && app.mode === 'lobby') app.room.send({t:'hello', map: app.mapId, slots: app.slots, host: n}); };
+  beat();
+  clearInterval(app._beat);
+  app._beat = setInterval(beat, 3000);
+}
+
+async function joinRoom(){
+  const n = readName(); if(!n) return;
+  const code = ($('codeInput').value || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
+  if(code.length !== 4){ msg('menuMsg', 'الكود ٤ حروف وأرقام'); return; }
+  $('joinBtn').disabled = true; msg('menuMsg', 'بدخل الغرفة…');
+  app.code = code;
+  app.room = new Room(code, onMsg, onStatus);
+  app.room.uid = app.uid;
+  const ok = await app.room.open();
+  if(!ok){ $('joinBtn').disabled = false; msg('menuMsg', 'مش قادر أوصل بالسيرفر. جرب تاني.'); return; }
+  app.room.send({t:'join', uid: app.uid, name: n});
+  let tries = 0;
+  clearInterval(app._joinPoll);
+  app._joinPoll = setInterval(()=>{
+    if(app.mode !== 'menu'){ clearInterval(app._joinPoll); $('joinBtn').disabled = false; return; }
+    if(++tries > 6){
+      clearInterval(app._joinPoll); $('joinBtn').disabled = false;
+      msg('menuMsg', 'مفيش غرفة بالكود ده. اتأكد من الكود.');
+      app.room.close(); app.room = null;
+    } else app.room.send({t:'join', uid: app.uid, name: n});
+  }, 1200);
+}
+
+// ---------- screens ----------
+function showLobby(){
+  app.mode = 'lobby';
+  $('menu').classList.add('hidden');
+  $('lobby').classList.remove('hidden');
+  $('roomCode').textContent = app.code;
+  $('lobbyMap').textContent = (MAPS[app.mapId] || {}).name || app.mapId;
+  $('startBtn').classList.toggle('hidden', !app.isHost);
+  $('startBtn').disabled = app.lobby.length < 2 && app.isHost;
+  $('lobbyMsg').textContent = app.isHost
+    ? (app.lobby.length < 2 ? 'مستني حد يدخل بالكود… (أو ابدأ والباقي بوتات)' : '')
+    : 'مستني صاحب الغرفة يبدأ';
+  renderLobby();
+}
+
+function renderLobby(){
+  const ul = $('lobbyPlayers');
+  if(!ul) return;
+  ul.innerHTML = '';
+  app.lobby.forEach((p,i)=>{
+    const li = document.createElement('li');
+    const d = document.createElement('span');
+    d.className = 'dot';
+    d.style.background = COLORS[i % COLORS.length];
+    const nm = document.createElement('span');
+    nm.style.flex = '1';
+    nm.textContent = p.name;
+    if(p.owner){
+      const tag = document.createElement('span');
+      tag.className = 'own'; tag.textContent = 'OWNER';
+      nm.appendChild(tag);
+    }
+    li.appendChild(d); li.appendChild(nm);
+    ul.appendChild(li);
+  });
+  const need = app.slots - app.lobby.length;
+  if(need > 0){
+    const li = document.createElement('li');
+    li.style.opacity = '.55';
+    li.textContent = '+ ' + need + ' بوت لو ملحقتوش';
+    ul.appendChild(li);
+  }
+  if(app.isHost) $('startBtn').disabled = false;
+}
+
+// ---------- state plumbing ----------
+function serializeFull(S){
+  return {
+    map: S.map,
+    g: encodeCells(S.cells),
+    p: S.players.map(p=>[p.name, p.color, Math.round(p.troops), p.land, p.alive?1:0, p.owner?1:0]),
+    o: S.over?1:0, w: S.winner
+  };
+}
+function hydrate(full){
+  const def = MAPS[full.map];
+  const cells = decodeCells(full.g, def.w*def.h);
+  let landTotal = 0;
+  for(let i=0;i<cells.length;i++) if(cells[i]) landTotal++;
+  return {
+    map: full.map, W: def.w, H: def.h, cells,
+    players: full.p.map((r,i)=>({ i, name:r[0], color:r[1], troops:r[2], land:r[3], alive:!!r[4], owner:!!r[5], bot:false })),
+    attacks: [], boats: [], over: !!full.o, winner: full.w|0, tick: 0,
+    dirty: new Map(), landTotal, neutral: 0
+  };
+}
+function applyDelta(S, m){
+  if(m.c){
+    for(let i=0;i<m.c.length;i+=2){
+      const idx = m.c[i], v = m.c[i+1];
+      if(S.cells[idx] !== v){ S.cells[idx] = v; S.dirty.set(idx, v); }
+    }
+  }
+  if(m.p) for(const r of m.p){
+    const p = S.players[r[0]]; if(!p) continue;
+    p.troops = r[1]; p.land = r[2]; p.alive = !!r[3];
+  }
+  if(m.b) S.boats = m.b.map(b=>({ a:b[0], x0:b[1], y0:b[2], x1:b[3], y1:b[4], t:b[5], dur:b[6] }));
+  if(m.o && !S.over){ S.over = true; S.winner = m.w; }
+}
+function hostOnAttack(m){
+  if(!app.S || app.S.over) return;
+  const pi = app.lobby.findIndex(p=>p.uid === m.from);
+  if(pi < 0) return;
+  const pct = Math.max(0.05, Math.min(1, (+m.pct) || 0.5));
+  startAttack(app.S, pi, m.cell|0, pct);
+}
+function hostOnBoat(m){
+  if(!app.S || app.S.over) return;
+  const pi = app.lobby.findIndex(p=>p.uid === m.from);
+  if(pi < 0) return;
+  const p = app.S.players[pi];
+  if(!p) return;
+  const pct = Math.max(0.05, Math.min(1, (+m.pct) || 0.5));
+  launchBoat(app.S, pi, m.cell|0, Math.floor(p.troops * pct));
+}
+
+function startGame(){
+  if(!app.isHost || app.S) return;
+  const defs = [];
+  app.lobby.forEach(h=>defs.push({ name: h.name, owner: h.uid === app.uid, uid: h.uid }));
+  let bi = 0;
+  while(defs.length < app.slots) defs.push({ name: BOT_NAMES[bi++ % BOT_NAMES.length], bot: true });
+  app.S = newGame(app.mapId, defs);
+  app.started = true;
+  const full = serializeFull(app.S);
+  app.lobby.forEach((h,i)=>{ if(h.uid !== app.uid) app.room.send({ t:'start', to: h.uid, you: i, full }); });
+  enterGame(full, 0, true);
+}
+
+function enterGame(full, you, own){
+  app.mode = 'game';
+  app.me = you;
+  if(!own) app.S = hydrate(full);
+  $('menu').classList.add('hidden');
+  $('lobby').classList.add('hidden');
+  $('hud').classList.remove('hidden');
+  if(!app.view){ app.view = new View($('map')); }
+  app.view.attach(app.S);
+  $('ownerBtn').classList.toggle('hidden', !app.isHost);
+  buildBoard();
+  app.lastTs = 0;
+}
+
+// ---------- loop ----------
+function step(dt){
+  const S = app.S;
+  if(app.mode !== 'game' || !S) return;
+  if(!app.isHost || S.over) return;
+  app.acc += dt;
+  let guard = 0;
+  while(app.acc >= 1/30 && guard++ < 6){ tick(S, 1/30); app.acc -= 1/30; }
+  app.botAcc += dt;
+  if(app.botAcc > 2.6){
+    app.botAcc = 0;
+    for(const p of S.players) if(p.bot && p.alive) botThink(S, p, performance.now());
+  }
+  app.sendAcc += dt;
+  if(app.sendAcc > 0.12){ app.sendAcc = 0; sendDelta(); }
+}
+
+function frame(ts){
+  requestAnimationFrame(frame);
+  const dt = app.lastTs ? Math.min(0.05, (ts - app.lastTs)/1000) : 0;
+  app.lastTs = ts;
+  app.lastStep = ts;
+  step(dt);
+  if(app.mode !== 'game' || !app.S) return;
+  const S = app.S;
+  app.view.draw(S, app.me, ts);
+  if(ts - app.hudAt > 150){ app.hudAt = ts; updateHUD(); }
+  if(S.over) showBanner();
+}
+
+// Hidden tabs pause rAF; keep the host sim and the room alive at a slower rate.
+function watchdog(){
+  const now = performance.now();
+  const last = app.lastStep || 0;
+  if(now - last > 350){ app.lastStep = now; step(Math.min(0.5, (now - last) / 1000)); }
+}
+
+function sendDelta(){
+  const S = app.S;
+  const d = { t:'d' };
+  if(S.dirty.size){
+    const c = [];
+    for(const [k,v] of S.dirty) c.push(k, v);
+    d.c = c;
+    S.dirty.clear();
+  }
+  d.p = S.players.map(p=>[p.i, Math.round(p.troops), p.land, p.alive?1:0]);
+  if(S.boats.length) d.b = S.boats.map(b=>[b.a, b.x0, b.y0, b.x1, b.y1, +b.t.toFixed(2), +b.dur.toFixed(2)]);
+  if(S.over && !app.endSent){ d.o = 1; d.w = S.winner; app.endSent = true; }
+  app.room.send(d);
+}
+
+// ---------- hud ----------
+function buildBoard(){
+  const b = $('board');
+  b.innerHTML = '';
+  app.S.players.forEach((p,i)=>{
+    const row = document.createElement('div');
+    row.className = 'brow';
+    row.dataset.i = i;
+    row.innerHTML = '<span class="dot"></span><span class="nm"></span><span class="pc"></span>';
+    row.querySelector('.dot').style.background = p.color;
+    const nmEl = row.querySelector('.nm');
+    nmEl.textContent = p.name;
+    if(p.owner){
+      const tag = document.createElement('span');
+      tag.className = 'own'; tag.textContent = 'OWNER';
+      nmEl.appendChild(tag);
+    }
+    b.appendChild(row);
+  });
+  const sel = $('pWho');
+  if(sel){
+    sel.innerHTML = '';
+    app.S.players.forEach((p,i)=>{ const o = document.createElement('option'); o.value = i; o.textContent = p.name; sel.appendChild(o); });
+  }
+}
+function updateHUD(){
+  const S = app.S; if(!S) return;
+  const me = S.players[app.me];
+  if(me){
+    $('troops').textContent = Math.floor(me.troops).toLocaleString('en-US');
+    $('landTxt').textContent = me.land.toLocaleString('en-US');
+    const pct = S.landTotal ? (me.land / S.landTotal * 100) : 0;
+    $('landPct').textContent = pct.toFixed(1) + '%';
+  }
+  const rows = $('board').children;
+  for(let i=0;i<S.players.length;i++){
+    const p = S.players[i], row = rows[i];
+    if(!row) continue;
+    row.classList.toggle('me', i === app.me);
+    row.classList.toggle('dead', !p.alive);
+    const pc = S.landTotal ? (p.land / S.landTotal * 100) : 0;
+    row.querySelector('.pc').textContent = pc.toFixed(1) + '%';
+  }
+}
+function showBanner(){
+  const S = app.S;
+  if(!$('banner').classList.contains('hidden')) return;
+  const w = S.players[S.winner];
+  const b = $('banner');
+  b.innerHTML = '';
+  const box = document.createElement('div');
+  box.style.textAlign = 'center';
+  const h = document.createElement('div');
+  h.textContent = w ? (w.name + ' كسب الأرض') : 'خلصت';
+  const sub = document.createElement('div');
+  sub.style.cssText = 'font-size:15px;color:#9fb2c8;margin-top:10px;font-weight:500';
+  sub.textContent = 'الغرفة لسه مفتوحة، الكود ' + app.code;
+  box.appendChild(h); box.appendChild(sub);
+  if(app.isHost){
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.style.marginTop = '18px';
+    btn.textContent = 'لعبة جديدة';
+    btn.onclick = ()=>{
+      $('banner').classList.add('hidden');
+      app.S = null; app.endSent = false; app.started = false;
+      app.room.send({ t:'reset' });
+      app.mode = 'lobby';
+      $('hud').classList.add('hidden');
+      showLobby();
+    };
+    box.appendChild(btn);
+  }
+  b.appendChild(box);
+  b.classList.remove('hidden');
+}
+
+// ---------- owner panel ----------
+function setPanelNote(s){ $('pNote').textContent = s; }
+function wirePanel(){
+  $('ownerBtn').onclick = ()=>{
+    const p = $('panel');
+    p.classList.toggle('hidden');
+  };
+  $('panelClose').onclick = ()=> $('panel').classList.add('hidden');
+  $('pAddBtn').onclick = ()=>{
+    opAddTroops(app.S, app.me, Math.max(1, +$('pAdd').value || 1000));
+    setPanelNote('اتزود ' + (+$('pAdd').value || 1000));
+  };
+  $('pCutBtn').onclick = ()=>{
+    const who = +$('pWho').value;
+    opCutTroops(app.S, who, Math.max(1, +$('pCut').value || 500));
+    setPanelNote('اتقص من ' + app.S.players[who].name);
+  };
+  $('pTakeBtn').onclick = ()=>{
+    app.clickMode = app.clickMode === 'take' ? null : 'take';
+    $('pTakeBtn').classList.toggle('on', app.clickMode === 'take');
+    setPanelNote(app.clickMode === 'take' ? 'دوس على الخريطة' : '');
+  };
+  $('pBoatBtn').onclick = ()=>{
+    app.clickMode = app.clickMode === 'boat' ? null : 'boat';
+    $('pBoatBtn').classList.toggle('on', app.clickMode === 'boat');
+    setPanelNote(app.clickMode === 'boat' ? 'دوس على المكان اللي القارب يروحه' : '');
+  };
+}
+
+// ---------- input ----------
+function wireInput(){
+  const cv = $('map');
+  let downX = 0, downY = 0, downT = 0, moved = false, panning = false, lastX = 0, lastY = 0;
+  const pts = new Map();
+  let pinchD = 0;
+
+  cv.addEventListener('pointerdown', e=>{
+    cv.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if(pts.size === 1){
+      downX = e.clientX; downY = e.clientY; downT = performance.now();
+      moved = false; panning = false; lastX = e.clientX; lastY = e.clientY;
+    } else if(pts.size === 2){
+      const [a,b] = Array.from(pts.values());
+      pinchD = Math.hypot(a.x-b.x, a.y-b.y);
+      panning = true;
+    }
+  });
+  cv.addEventListener('pointermove', e=>{
+    if(!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if(pts.size === 2){
+      const [a,b] = Array.from(pts.values());
+      const d = Math.hypot(a.x-b.x, a.y-b.y);
+      if(pinchD > 0 && Math.abs(d - pinchD) > 2){
+        const r = cv.getBoundingClientRect();
+        app.view.zoomAt((a.x+b.x)/2 - r.left, (a.y+b.y)/2 - r.top, d/pinchD);
+        pinchD = d;
+      }
+      return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    if(Math.abs(e.clientX - downX) + Math.abs(e.clientY - downY) > 9) moved = true;
+    if(moved && app.view.zoom > 1.02){
+      panning = true;
+      app.view.px += dx * app.view.dpr;
+      app.view.py += dy * app.view.dpr;
+      app.view.clampPan();
+    }
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  cv.addEventListener('pointerup', e=>{
+    const wasSingle = pts.size === 1;
+    pts.delete(e.pointerId);
+    if(wasSingle && !moved && !panning && performance.now() - downT < 700){
+      const r = cv.getBoundingClientRect();
+      const cell = app.view.cellAt(e.clientX - r.left, e.clientY - r.top);
+      handleTap(cell);
+    }
+    if(pts.size === 0){ panning = false; pinchD = 0; }
+  });
+  cv.addEventListener('pointercancel', e=>{ pts.delete(e.pointerId); if(!pts.size){ panning = false; pinchD = 0; } });
+  cv.addEventListener('wheel', e=>{
+    e.preventDefault();
+    const r = cv.getBoundingClientRect();
+    app.view.zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.18 : 1/1.18);
+  }, { passive: false });
+  window.addEventListener('resize', ()=>{ app.view && app.view.resize(); });
+
+  $('pct').oninput = ()=> $('pctTxt').textContent = $('pct').value + '%';
+  $('boatBtn').onclick = ()=>{
+    app.boatMode = !app.boatMode;
+    $('boatBtn').classList.toggle('on', app.boatMode);
+    if(app.boatMode) toast('دوس على المكان اللي القارب يروحه');
+  };
+}
+
+function handleTap(cell){
+  const S = app.S;
+  if(!S || cell < 0 || S.over) return;
+  const pct = (+$('pct').value) / 100;
+  if(app.clickMode === 'take' && app.isHost){
+    const r = Math.max(1, Math.min(30, +$('pRad').value || 8));
+    opTakeLand(S, app.me, cell, r);
+    setPanelNote('خدت أرض');
+    return;
+  }
+  if(app.clickMode === 'boat' && app.isHost){
+    const n = Math.max(5, +$('pBoat').value || 2000);
+    if(launchBoat(S, app.me, cell, n)) setPanelNote('القارب اتحرك بـ ' + n);
+    else setPanelNote('مش لاقي ساحل تبعك');
+    return;
+  }
+  if(app.boatMode){
+    app.boatMode = false;
+    $('boatBtn').classList.remove('on');
+    if(app.isHost){
+      const p = S.players[app.me];
+      if(!launchBoat(S, app.me, cell, Math.floor(p.troops * pct))) toast('مش لاقي ساحل تبعك');
+    } else {
+      app.room.send({ t:'boat', cell, pct });
+    }
+    return;
+  }
+  if(app.isHost){
+    if(!startAttack(S, app.me, cell, pct)) toast('دوس على أرض جنب أرضك');
+  } else {
+    app.room.send({ t:'atk', cell, pct });
+  }
+}
+
+// ---------- boot ----------
+function init(){
+  buildMenu();
+  wirePanel();
+  wireInput();
+  $('createBtn').onclick = createRoom;
+  $('joinBtn').onclick = joinRoom;
+  $('codeInput').addEventListener('keydown', e=>{ if(e.key === 'Enter') joinRoom(); });
+  $('startBtn').onclick = startGame;
+  $('copyLink').onclick = ()=>{
+    const url = location.origin + location.pathname + '?c=' + app.code;
+    navigator.clipboard && navigator.clipboard.writeText(url);
+    toast('اللينك اتنسخ');
+  };
+  $('copyCode').onclick = ()=>{
+    navigator.clipboard && navigator.clipboard.writeText(app.code);
+    toast('الكود اتنسخ');
+  };
+  const params = new URLSearchParams(location.search);
+  const c = (params.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
+  if(c.length === 4 && localStorage.getItem('ard.name')){
+    $('codeInput').value = c;
+    joinRoom();
+  }
+  requestAnimationFrame(frame);
+  setInterval(watchdog, 250);
+}
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>
